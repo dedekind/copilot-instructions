@@ -34,13 +34,25 @@ applyTo: "**/*.py"
   `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
   pass a default or handle `StopIteration` explicitly.
 - Do not use separator comments to divide files or classes. Refactor code that needs them.
+- Keep comprehensions and generator expressions on one line within the line-length limit. If
+  they do not fit, use a normal `for` loop instead of wrapping the expression across lines.
+- Use blank lines to separate logical ideas. Keep lines belonging to the same idea together.
+  Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
+  would reduce clarity.
 
 ## Function Calls And Logging
 
 - Fit as many arguments as possible on the first line of a call. Align continuation lines with
   the character after the opening parenthesis.
+- Assign long tuple, list, and dictionary literals, or those with more than 2-3 elements, to named
+  variables before passing them to a function or iterating over them in a loop. Short literals may
+  be inlined.
 - Keep a log call on one line when it fits. For a long call, put all arguments on continuation
   lines unless keeping some on the first line saves a line.
+- Do not pass the result of a project function call directly as an argument to another call.
+  Assign it to a named variable first, for example `cmdl = _get_cmdline_args(args)` followed by
+  `config = _get_config(args, cmdl)`. Short standard calls such as `str(path)`, `len(items)`, or
+  `path.expanduser()` are fine inline.
 
 ## Strings
 
@@ -88,9 +100,20 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Do not repeat types in `Args:`, `Returns:`, or `Yields:`. The signature already gives the type.
 - Keep long descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
   cases.
+- Avoid exhaustive lists in descriptions unless completeness is part of the contract. Use
+  representative examples when they give enough context.
 - List only `Error` subclasses in `Raises:`, never `Error` itself. Describe the error
   declaratively, not as an "if" clause.
 - Align continuation text in docstring sections two columns after the colon.
+- A docstring documents only its own function, class, or attribute. Do not mention:
+
+  - How callers use it today. Bad: `id: Guest ID, used in file names.` Good: `id: Guest ID.`
+  - Behavior implemented in another function. Bad:
+    `variables: Variables to expand in addition to '$USER'.` Another function handles `$USER`.
+    Good: `variables: Additional variables to expand.`
+
+  Test: if a change in other code would make a part of the docstring wrong, remove that part.
+  The same applies to comments on constants, attributes, and variables.
 
 ## Type Annotations
 

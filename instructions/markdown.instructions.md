@@ -13,8 +13,9 @@ applyTo: "**/*.md"
   hard-wrapping, even if the previous line ends up short. Put a link that does not fit within 100
   characters on its own line.
 - Capitalize section headings in title case.
-- Specify a language tag for every fenced code block. Never use a bare code fence. Use `text` for
-  plain output and command examples.
+- Specify a language tag for every fenced code block. Never use a bare code fence. Use `shell` for
+  blocks that contain only shell commands. Use `text` for plain output and for blocks that show
+  commands together with their output.
 - Use backticks for CPU instructions, registers, exception mnemonics such as `#GP(0)`, and API or
   tool names. Do not use backticks for mechanisms or concepts, inside headings, inside link text,
   or inside bold spans.
