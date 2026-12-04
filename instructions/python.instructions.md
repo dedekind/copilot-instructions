@@ -44,17 +44,31 @@ paths:
   error classes, `typing` symbols, and established ecosystem patterns such as pandas.
 - Do not rename modules on import. Follow Ruff isort formatting: sorted imports, and parenthesized
   one-name-per-line imports when a line exceeds 100 characters.
-- Use `TypedDict(total=False)` when building a dictionary key by key.
-- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. Prefer immutable
-  collections elsewhere too, unless the code mutates them.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
-- In pepclibs, use `_sysfs_io` methods for file I/O.
 - Add a blank line between class methods.
-- Prefix errors for impossible states with `BUG:`.
 - Use keyword arguments when calling methods, in the same order as the signature.
 - Use backslash continuation only outside parentheses, never inside them. Inside parentheses, rely
   on implicit line joining.
 - Do not add a blank line before `except`, `finally`, or `else`.
+- Do not use separator comments to divide files or classes. Refactor code that needs them.
+- Keep comprehensions and generator expressions on one line within the line-length limit. If
+  they do not fit, use a normal `for` loop instead of wrapping the expression across lines.
+- Use blank lines to separate logical ideas. Keep lines belonging to the same idea together.
+  Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
+  would reduce clarity.
+- Put a blank line before a comment line, unless the comment is the first line of a block. A
+  comment and the code it describes form one group.
+- Put a blank line between the code that does something and the log call that reports it.
+- Separate a statement wrapped over several lines from the neighbouring statements with a blank
+  line, unless the neighbour is a single closely related line.
+
+## Coding Practices
+
+- Use `TypedDict(total=False)` when building a dictionary key by key.
+- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. Prefer immutable
+  collections elsewhere too, unless the code mutates them.
+- In pepclibs, use `_sysfs_io` methods for file I/O.
+- Prefix errors for impossible states with `BUG:`.
 - Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()`.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
@@ -67,12 +81,8 @@ paths:
 - Avoid `next()` on generators. For one value, use a `for` loop with `return` and a trailing
   `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
   pass a default or handle `StopIteration` explicitly.
-- Do not use separator comments to divide files or classes. Refactor code that needs them.
-- Keep comprehensions and generator expressions on one line within the line-length limit. If
-  they do not fit, use a normal `for` loop instead of wrapping the expression across lines.
-- Use blank lines to separate logical ideas. Keep lines belonging to the same idea together.
-  Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
-  would reduce clarity.
+- Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
+  only for timestamps, such as times in log messages and file names.
 
 ## Function Calls and Logging
 
