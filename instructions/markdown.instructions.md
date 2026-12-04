@@ -1,6 +1,8 @@
 ---
 description: "Use when editing Markdown files. Covers wording, formatting, Notes, and links."
 applyTo: "**/*.md"
+paths:
+  - "**/*.md"
 ---
 
 # Markdown Style

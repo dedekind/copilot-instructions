@@ -7,7 +7,9 @@ Copilot instructions shared between projects such as `pepc`, `wult`, and `stats-
 Clone this repository and configure your AI tool to load the files from the `instructions`
 sub-directory.
 
-For example, in VS Code, add the following in user settings or in the workspace file:
+### VS Code Copilot
+
+Add the following to the user settings or the workspace file:
 
 ```jsonc
 "chat.instructionsFilesLocations": {
@@ -15,5 +17,22 @@ For example, in VS Code, add the following in user settings or in the workspace 
 }
 ```
 
- Another option is to symlink or copy the files into the `.github/instructions` directory of a
- project.
+Another option is to symlink or copy the files into the `.github/instructions` directory of a
+project.
+
+### Claude Code
+
+Run the `install-claude-rules` script to install the instructions as Claude Code rules in
+`~/.claude/rules`:
+
+```shell
+./install-claude-rules
+```
+
+The script creates a symlink for each instructions file and adds the `dedekind-` prefix to its
+name, for example, `dedekind-python.md`. The prefix prevents conflicts with rules from other
+sources. Edits to the instructions take effect without reinstalling. Rerun the script after adding
+a new instructions file.
+
+**Note**: Claude Code loads each rule only when it works with files matching the `paths` globs in
+the rule frontmatter, for example, `**/*.py` for the Python rules.

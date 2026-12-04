@@ -1,6 +1,8 @@
 ---
 description: "Use when editing Python files. Covers comments, formatting, docstrings, typing, and tests."
 applyTo: "**/*.py"
+paths:
+  - "**/*.py"
 ---
 
 # Python Style
