@@ -1,25 +1,57 @@
 ---
-description: "Use when creating or editing Python files. Covers Python conventions and tests."
+description: "Use when editing Python files. Covers comments, formatting, docstrings, typing, and tests."
 applyTo: "**/*.py"
 ---
 
 # Python Style
 
-- Capitalize messages at the start and after every colon. One-line messages have no final period.
-  Multi-line messages use periods.
+## Wording
+
+- Do not use em-dashes, en-dashes, or `--` as a dash. Rewrite with a comma, period, or separate
+  sentence.
+- Do not use semicolons as sentence punctuation. Use a comma or period.
+- Put commas and periods outside closing quotation marks. Write "foo", not "foo,".
+- Put punctuation outside backticks. Never end inline code with a comma or period.
+- Use one space between sentences.
+- Use simple, direct wording. Name the specific component, event, condition, or behavior instead
+  of "it" or "this". Avoid filler words such as "generally", "basically", "roughly", "seems", and
+  "typically" unless uncertainty matters.
+- Prefer concrete, testable statements over broad claims.
+- Avoid unnecessary hyphenated compound modifiers when the meaning is clear, for example, "power
+  management code", not "power-management code". Preserve established terms such as P-state.
+- Avoid possessive `'s` for inanimate owners when a rephrase reads well, for example, "the driver
+  configuration", not "the driver's configuration". Possessives are fine for people,
+  organizations, and named roles.
+- Prefer plural subjects for general statements, for example, "CPUs cache data", not "A CPU caches
+  data". This also avoids "he or she".
+- Use established project terminology. Do not invent new terms unless needed for clarity.
+
+## Comments
+
+- End comments with a period. Place comments on separate lines before code and explain why, not
+  what. Do not append comments to code lines. Short one-off markers, such as a TODO or a note on a
+  `from __future__` import, may remain inline.
+
+## Formatting
+
+- Do not use trailing spaces. End files with a single newline.
+- Keep lines at or below 100 characters.
+- Capitalize log and exception messages at the start and after every colon. One-line messages
+  have no final period. Multi-line messages use periods.
 - Prefer module imports, such as `from X import Mod` followed by `Mod.symbol`. Exceptions include
   error classes, `typing` symbols, and established ecosystem patterns such as pandas.
 - Do not rename modules on import. Follow Ruff isort formatting: sorted imports, and parenthesized
   one-name-per-line imports when a line exceeds 100 characters.
 - Use `TypedDict(total=False)` when building a dictionary key by key.
 - Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. Prefer immutable
-  collections generally.
+  collections elsewhere too, unless the code mutates them.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
 - In pepclibs, use `_sysfs_io` methods for file I/O.
 - Add a blank line between class methods.
 - Prefix errors for impossible states with `BUG:`.
 - Use keyword arguments when calling methods, in the same order as the signature.
-- Use backslash continuation only outside parentheses, never inside them.
+- Use backslash continuation only outside parentheses, never inside them. Inside parentheses, rely
+  on implicit line joining.
 - Do not add a blank line before `except`, `finally`, or `else`.
 - Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()`.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
@@ -40,17 +72,17 @@ applyTo: "**/*.py"
   Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
   would reduce clarity.
 
-## Function Calls And Logging
+## Function Calls and Logging
 
 - Fit as many arguments as possible on the first line of a call. Align continuation lines with
   the character after the opening parenthesis.
-- Assign long tuple, list, and dictionary literals, or those with more than 2-3 elements, to named
+- Assign long tuple, list, and dictionary literals, or those with more than 3 elements, to named
   variables before passing them to a function or iterating over them in a loop. Short literals may
   be inlined.
 - Keep a log call on one line when it fits. For a long call, put all arguments on continuation
   lines unless keeping some on the first line saves a line.
 - Do not pass the result of a project function call directly as an argument to another call.
-  Assign it to a named variable first, for example `cmdl = _get_cmdline_args(args)` followed by
+  Assign it to a named variable first, for example, `cmdl = _get_cmdline_args(args)` followed by
   `config = _get_config(args, cmdl)`. Short standard calls such as `str(path)`, `len(items)`, or
   `path.expanduser()` are fine inline.
 
@@ -60,14 +92,15 @@ applyTo: "**/*.py"
 - Put each continuation line in its own string literal, aligned with the opening quote. If the
   string starts as an f-string, give every continuation literal an `f` prefix, even without
   placeholders.
-- Outside parentheses, use a backslash for string continuation. Inside parentheses, rely on
-  implicit concatenation and do not use a backslash.
+- Continue strings with a backslash outside parentheses and with implicit concatenation inside
+  them, following the backslash rule in Formatting.
 
-## Error Handling And Assertions
+## Error Handling and Assertions
 
 - When re-raising the same semantic error, use `type(err)(...)` to preserve its subclass.
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
-- Align a continued `assert` message at the indentation level plus seven columns.
+- Align a continued `assert` message with the condition, which is 7 columns past the indentation
+  level, the length of `assert `.
 
 ## Function Signatures
 
@@ -94,16 +127,18 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 
 - Put one-line docstrings on one line. Put opening and closing quotes for multi-line docstrings on
   their own lines, with a blank line before the function body.
-- Refer to callables as `'configure()'` and non-callables as `'outdir'` or `'_pman'`.
+- In docstrings and comments, quote callables as `'configure()'` and non-callables as `'outdir'`
+  or `'_pman'`.
 - For helper wrappers, write `Arguments are the same as in 'main_function()'`, ending the sentence
   with a period.
 - Do not repeat types in `Args:`, `Returns:`, or `Yields:`. The signature already gives the type.
-- Keep long descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
+- Keep descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
   cases.
 - Avoid exhaustive lists in descriptions unless completeness is part of the contract. Use
   representative examples when they give enough context.
 - List only `Error` subclasses in `Raises:`, never `Error` itself. Describe the error
-  declaratively, not as an "if" clause.
+  declaratively, not as an "if" clause, for example, `ErrorNotFound: The file does not exist.`,
+  not `ErrorNotFound: If the file does not exist.`
 - Align continuation text in docstring sections two columns after the colon.
 - A docstring documents only its own function, class, or attribute. Do not mention:
 
@@ -122,9 +157,9 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
 - Use the least restrictive collection type: `Iterable[T]` for one pass, `Sequence[T]` when
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
-- Omit the return annotation when a method returns `None`.
+- Omit the return annotation when a function or method returns `None`.
 
-## Operators And Dictionaries
+## Operators and Dictionaries
 
 - Put spaces around arithmetic, comparison, and assignment operators.
 - Do not put spaces in keyword arguments, for example, `func(name="value")`.
