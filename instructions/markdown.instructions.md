@@ -15,6 +15,8 @@ paths:
 - Put commas and periods outside closing quotation marks. Write "foo", not "foo,".
 - Put punctuation outside backticks. Never end inline code with a comma or period.
 - Use one space between sentences.
+- End a leading sentence before a list with a period. Use a colon only when the list is a simple
+  enumeration or the items are short labels.
 - Use simple, direct wording. Name the specific component, event, condition, or behavior instead
   of "it" or "this". Avoid filler words such as "generally", "basically", "roughly", "seems", and
   "typically" unless uncertainty matters.
