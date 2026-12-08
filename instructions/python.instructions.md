@@ -41,7 +41,8 @@ paths:
 - Capitalize log and exception messages at the start and after every colon. One-line messages
   have no final period. Multi-line messages use periods.
 - Prefer module imports, such as `from X import Mod` followed by `Mod.symbol`. Exceptions include
-  error classes, `typing` symbols, and established ecosystem patterns such as pandas.
+  error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`, and
+  established ecosystem patterns such as pandas.
 - Do not rename modules on import. Follow Ruff isort formatting: sorted imports, and parenthesized
   one-name-per-line imports when a line exceeds 100 characters.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
