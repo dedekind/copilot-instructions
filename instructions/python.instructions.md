@@ -46,7 +46,9 @@ paths:
   one-name-per-line imports when a line exceeds 100 characters.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
 - Add a blank line between class methods.
-- Use keyword arguments when calling methods, in the same order as the signature.
+- Pass arguments for parameters that have default values as keyword arguments, in the same
+  order as the signature. Pass required parameters positionally, for example
+  `copy(src, dst, follow_symlinks=False)`, not `copy(src, dst=dst, follow_symlinks=False)`.
 - Use backslash continuation only outside parentheses, never inside them. Inside parentheses, rely
   on implicit line joining.
 - Do not add a blank line before `except`, `finally`, or `else`.
