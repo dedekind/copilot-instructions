@@ -172,6 +172,8 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Use the least restrictive collection type: `Iterable[T]` for one pass, `Sequence[T]` when
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
 - Omit the return annotation when a function or method returns `None`.
+- Annotate public module constants with a bare `Final`, for example `MAX_PORT: Final = 65535`.
+  Do not use `Final` for private constants with a leading underscore.
 
 ## Operators and Dictionaries
 
