@@ -41,12 +41,22 @@ paths:
 - Capitalize log and exception messages at the start and after every colon. One-line messages
   have no final period. Multi-line messages use periods.
 - Prefer module imports, such as `from X import Mod` followed by `Mod.symbol`. Exceptions include
-  error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`, and
-  established ecosystem patterns such as pandas.
+  error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`,
+  `pathlib` classes such as `from pathlib import Path`, and established ecosystem patterns such as
+  pandas.
 - Do not rename modules on import. Follow Ruff isort formatting: sorted imports, and parenthesized
   one-name-per-line imports when a line exceeds 100 characters.
+- Do not import names with a leading underscore from other modules. Make a name public if other
+  modules use it. Importing private modules, such as `_SysfsIO`, is fine.
+- In pepclibs, modules in `pepclibs.helperlibs` must not import from other pepclibs packages.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
+- Do not declare instance attributes in a class body with a type annotation and no value. Annotate
+  them where `__init__()` assigns them. Typed dicts, named tuples, and `Protocol` classes are
+  exceptions.
 - Add a blank line between class methods.
+- Define a function or method above the functions and methods that call it, callee above caller.
+  In a class, put `__init__()` first and `close()` right after it, and put the helpers that only
+  `close()` calls right after `close()`.
 - Pass arguments for parameters that have default values as keyword arguments, in the same
   order as the signature. Pass required parameters positionally, for example
   `copy(src, dst, follow_symlinks=False)`, not `copy(src, dst=dst, follow_symlinks=False)`.
@@ -68,24 +78,76 @@ paths:
 ## Coding Practices
 
 - Use `TypedDict(total=False)` when building a dictionary key by key.
-- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. Prefer immutable
-  collections elsewhere too, unless the code mutates them.
+- Prefer typed dicts over named tuples for records. Use a named tuple when it fits better, for
+  example when the code unpacks the record, when it saves memory or time in a large collection,
+  or when it makes the code clearly simpler.
+- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. For dictionary
+  constants, wrap the literal in `MappingProxyType()`. Prefer immutable collections elsewhere
+  too, unless the code mutates them.
 - In pepclibs, use `_sysfs_io` methods for file I/O.
 - Prefix errors for impossible states with `BUG:`.
-- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()`.
+- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
+  that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
+  example a `\d+` regex group.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
   well-justified reason because its timing is non-deterministic and it silently swallows exceptions.
 - Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
   `__enter__()` and `__exit__()` manually.
+- For every class, decide whether it supports `with`, and prefer that it does. A class that holds
+  objects, such as a process manager or a connection, inherits `ClassHelpers.SimpleCloseContext`
+  and releases them in `close()`. Prefer such a class over module functions that pass state between
+  calls in dictionaries.
+- Implement helpers used only by subclasses as protected methods of the base class, not as public
+  module-level functions. Use `@staticmethod` if the helper does not use `self`.
+- When a subclass overrides a base class method, check which base class methods call the
+  overridden one through `self`. Calling those methods through `super()` runs the override again
+  and can recurse. Call a base class method that does not use the overridden one, or move the
+  shared logic to a protected base class helper.
 - Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
   strings clearer.
 - Avoid `next()` on generators. For one value, use a `for` loop with `return` and a trailing
   `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
   pass a default or handle `StopIteration` explicitly.
+- To get the first element of a collection, such as the first key of a dictionary, use
+  `next(iter(collection))`, which is O(1). Do not use `list(collection)[0]`, which copies the whole
+  collection. Inside a generator, pass a default, for example `next(iter(collection), None)`.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
+
+## Scope
+
+Every function, method, class, and module has a scope: the one job it does and the level of the
+program it works at. Before adding or changing code, name the scope of the place being edited in
+one sentence. Then check that every added line, comment, and message belongs to that scope. Do
+this for every part of a change, including small fixes made during review.
+
+- Every line must make sense from where it is. A reader must be able to justify the line from the
+  name, docstring, and arguments of the function, without reading the callers.
+- Do not add code that exists only because of how a caller or a callee behaves today. Bad: a
+  helper turns `KeyboardInterrupt` into an error because the caller kills a process on Ctrl-C.
+  Good: the helper lets the interrupt pass, and the caller decides what to do on Ctrl-C.
+- Make a decision at the level that owns it. Bad: a low-level function raises a special error
+  class so that a handler two levels up can pick a branch. Good: the handler gets the answer
+  itself, for example, by querying the state.
+- Do not make a function handle or mention a concept that another function implements. If
+  cancelling lives in one function, the functions around it do not catch, log, or comment on
+  cancelling.
+- Answer one question in one place. If the same question, such as "did the operation complete",
+  is answered by two mechanisms, remove one.
+
+Use these tests on the changed code.
+
+- If the comment that explains the code must mention another function, a caller, or "the caller",
+  the code is in the wrong place. Move the code. Do not reword the comment.
+- If a change in another function would make the code pointless or wrong, the code belongs with
+  that function.
+- If the code cannot be explained in terms of the function docstring, either the code or the
+  docstring is out of scope.
+
+When code does not belong where the task seems to need it, move it to the level that owns it,
+even if this makes the change larger, and say so in the summary of the change.
 
 ## Function Calls and Logging
 
@@ -109,13 +171,37 @@ paths:
   placeholders.
 - Continue strings with a backslash outside parentheses and with implicit concatenation inside
   them, following the backslash rule in Formatting.
+- Write multi-line `argparse` help texts as triple-quoted strings assigned to `text`, with
+  continuation lines aligned with the first character after the opening quotes. `argparse`
+  collapses the whitespace.
 
 ## Error Handling and Assertions
 
-- When re-raising the same semantic error, use `type(err)(...)` to preserve its subclass.
+- A function succeeds only if it did everything its contract says. The contract is the docstring
+  plus the arguments of the call. If the caller asks for A, B, and C, and C fails, the function
+  raises an error, even if A and B worked. Bad: `migrate(kill_src=True)` migrates the guest,
+  fails to kill the source, logs a warning, and returns. Good: it raises an error.
+- Do not turn a failed step into a warning to keep the function "successful". A warning is
+  acceptable only for a step that the docstring describes as optional or best effort.
+- Test: if the function returned without an exception, everything the docstring and the arguments
+  promise is done. If this is not true for some path, that path must raise.
+- When a step fails after earlier steps changed something, say in the error message what was done
+  and what was not, so that the caller knows the resulting state. For example, "Migrated guest
+  'td0' to destination QEMU PID 300, but failed to kill source QEMU PID 100".
+- When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
+  pepc errors, see "pepc Errors".
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
 - Align a continued `assert` message with the condition, which is 7 columns past the indentation
-  level, the length of `assert `.
+  level, the length of `assert `. If the message starts on the `assert` line, align its
+  continuation lines with the opening quote instead.
+
+  ```python
+  assert pvinfo["mname"] == mname, \
+         f"Bad mechanism name '{pvinfo['mname']}', expected '{mname}'"
+
+  assert used_mname == mname, f"Set property '{pname}' using mechanism '{used_mname}', but " \
+                              f"'set_prop_cpus()' returned '{mname}'"
+  ```
 
 ## Function Signatures
 
@@ -147,6 +233,8 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - For helper wrappers, write `Arguments are the same as in 'main_function()'`, ending the sentence
   with a period.
 - Do not repeat types in `Args:`, `Returns:`, or `Yields:`. The signature already gives the type.
+- In a sub-class `Attributes:` section, document only the attributes the sub-class adds. Do not
+  refer to inherited attributes, for example with `*: All attributes of 'BaseTypedDict'`.
 - Keep descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
   cases.
 - Avoid exhaustive lists in descriptions unless completeness is part of the contract. Use
@@ -165,6 +253,65 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   Test: if a change in other code would make a part of the docstring wrong, remove that part.
   The same applies to comments on constants, attributes, and variables.
 
+### Public API Overviews
+
+- List public symbols in the module docstring, after the module description. Use the sections
+  "Public classes overview.", "Public functions overview.", "Public types overview.", and
+  "Public constants overview.", in this order, and skip empty sections. Follow each section
+  heading with a blank line and 4-space indented `- 'name' - description` lines. Quote
+  functions as `'name()'`.
+- Put typed dicts and type aliases in "Public types overview.".
+- List every symbol on its own line. Use sub-bullets for closely related symbols, such as the
+  typed dicts of the sections of one configuration file.
+- List public methods in the class docstring under "Public methods overview.", including
+  `'close()'`. Group methods with numbered headings, such as `1. Reading features.`, followed by
+  8-space indented items. Use a flat list if there is only one group. Keep the methods in
+  source order within a group.
+- In a subclass, refer to the base class instead of repeating its methods: "Refer to
+  '<module>.<Class>' docstring for public methods overview." If the subclass adds methods,
+  continue with "In addition to the base class methods, provide the following public methods."
+  and list them.
+- Keep each description to one short phrase, starting in lowercase with a verb, such as
+  "return ...", "set ...", or "check ...". Describe a class with its class docstring summary.
+- When adding or documenting a public symbol, check that it belongs in its module. Search for its
+  users, including in other projects that use the library. Move or make protected any symbol that
+  only one other module uses, that is a helper used only by subclasses, or that does not match
+  the module purpose.
+- When writing or updating an overview, do this check for every listed symbol, not only for the
+  new ones. Report misplaced symbols together with the place where each fits better. Move them in
+  separate changes, and only after the user agrees.
+
+### Terminology and Naming Conventions
+
+- Document the module terms in a "Terminology:" section and the short variable names in a
+  "Naming conventions:" section of the module docstring, after the public API overviews, in this
+  order. Skip empty sections.
+- Add a naming convention for a short name that several functions use for one kind of object, such
+  as `'dproc'` for a detached process. Do not add one for a name that the type or the context
+  already explains.
+- Follow each section heading without a blank line, with 4-space indented `- 'name': Description`
+  lines. Align continuation lines with the text after `- `.
+- Reuse the names of the libraries the code uses. If pepc names a detached process `'dproc'`, do
+  not name it differently. Say in the convention where the name comes from.
+- Document a convention once, in the module that defines or creates the objects. Do not repeat it
+  in every module that uses the name.
+
+```python
+"""
+Live migrate a TDX guest.
+
+Public functions overview.
+
+    - 'migrate()' - live migrate a TDX guest.
+
+Terminology:
+    - Migration capability: A QEMU migration feature that is on or off, such as 'auto-converge'.
+
+Naming conventions:
+    - 'sqmp' and 'dqmp': The QMP clients of the migration source and destination QEMU.
+"""
+```
+
 ## Type Annotations
 
 - Import typing utilities under `TYPE_CHECKING`. Use `import typing` and
@@ -172,9 +319,14 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
 - Use the least restrictive collection type: `Iterable[T]` for one pass, `Sequence[T]` when
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
-- Omit the return annotation when a function or method returns `None`.
-- Annotate public module constants with a bare `Final`, for example `MAX_PORT: Final = 65535`.
-  Do not use `Final` for private constants with a leading underscore.
+- Omit the return annotation when a function or method returns `None`, unless it contains a bare
+  `return` statement. In that case, annotate it with `-> None`.
+- Annotate module constants, public and private, with a bare `Final`, for example
+  `MAX_PORT: Final = 65535`. A bare `Final` makes mypy infer literal types and reject
+  reassignment. Do not write the type, as in `_NAME: Final[str] = "foo"` or `_NAME: str = "foo"`,
+  because `str` is wider than the inferred `Literal["foo"]`.
+- Use `Final[T]` only when mypy cannot infer the type from the value, for example a dictionary with
+  `TypedDict` values or a tuple of `Literal` alias values.
 
 ## Operators and Dictionaries
 
@@ -189,3 +341,18 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   helpers at the top and public test functions at the bottom.
 - Use `pytest.skip("reason")` when a platform or topology condition is not met. Never use a bare
   `return` as a silent skip.
+
+## pepc Errors
+
+These rules apply to code that uses the pepc `Exceptions` module, such as pepc, stats-collect, and
+wult.
+
+- Error classes describe the kind of failure, such as `ErrorIO` or `ErrorPermissionDenied`. Put
+  data about the failure, such as a path or a CPU number, in the error attributes, not in a new
+  error class. Check `err.attrs` for the data instead of catching a class that carries it.
+- Pass error data as keyword arguments, for example `ErrorIO(msg, path=path, cpu=cpu)`. The rule
+  to pass required parameters positionally does not apply to error data.
+- Re-raise an error with a new message using `raise err.copy(msg) from err`, not
+  `type(err)(msg)`. `copy()` keeps the type and the attributes, and does not call the
+  constructor.
+- Add data to an error without changing its message using `raise err.copy(cpu=cpu) from err`.

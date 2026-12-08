@@ -61,7 +61,8 @@ paths:
 - Use a Note for side information the reader does not need to follow the main flow, such as
   caveats, exceptions, terminology mappings, clarifications of a table or list, and pointers to
   related sections. Keep the main explanation in regular paragraphs.
-- Write a Note as its own paragraph starting with `**Note**:`.
+- Write a Note as its own paragraph starting with `**Note**:`, and capitalize the text after the
+  colon.
 - Place a Note right after the paragraph, list, or table it qualifies, with blank lines around it.
   Do not put a Note inside a list item.
 - Keep a Note to one idea, usually up to 4 lines. Use regular paragraphs for longer text.
