@@ -41,11 +41,18 @@ paths:
 - Capitalize log and exception messages at the start and after every colon. One-line messages
   have no final period. Multi-line messages use periods.
 - Prefer module imports, such as `from X import Mod` followed by `Mod.symbol`. Exceptions include
-  error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`, and
-  established ecosystem patterns such as pandas.
+  error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`,
+  `pathlib` classes such as `from pathlib import Path`, and established ecosystem patterns such as
+  pandas.
 - Do not rename modules on import. Follow Ruff isort formatting: sorted imports, and parenthesized
   one-name-per-line imports when a line exceeds 100 characters.
+- Do not import names with a leading underscore from other modules. Make a name public if other
+  modules use it. Importing private modules, such as `_SysfsIO`, is fine.
+- In pepclibs, modules in `pepclibs.helperlibs` must not import from other pepclibs packages.
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
+- Do not declare instance attributes in a class body with a type annotation and no value. Annotate
+  them where `__init__()` assigns them. Typed dicts, named tuples, and `Protocol` classes are
+  exceptions.
 - Add a blank line between class methods.
 - Pass arguments for parameters that have default values as keyword arguments, in the same
   order as the signature. Pass required parameters positionally, for example
@@ -68,22 +75,34 @@ paths:
 ## Coding Practices
 
 - Use `TypedDict(total=False)` when building a dictionary key by key.
-- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. Prefer immutable
-  collections elsewhere too, unless the code mutates them.
+- Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. For dictionary
+  constants, wrap the literal in `MappingProxyType()`. Prefer immutable collections elsewhere
+  too, unless the code mutates them.
 - In pepclibs, use `_sysfs_io` methods for file I/O.
 - Prefix errors for impossible states with `BUG:`.
-- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()`.
+- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
+  that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
+  example a `\d+` regex group.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
   well-justified reason because its timing is non-deterministic and it silently swallows exceptions.
 - Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
   `__enter__()` and `__exit__()` manually.
+- Implement helpers used only by subclasses as protected methods of the base class, not as public
+  module-level functions. Use `@staticmethod` if the helper does not use `self`.
+- When a subclass overrides a base class method, check which base class methods call the
+  overridden one through `self`. Calling those methods through `super()` runs the override again
+  and can recurse. Call a base class method that does not use the overridden one, or move the
+  shared logic to a protected base class helper.
 - Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
   strings clearer.
 - Avoid `next()` on generators. For one value, use a `for` loop with `return` and a trailing
   `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
   pass a default or handle `StopIteration` explicitly.
+- To get the first element of a collection, such as the first key of a dictionary, use
+  `next(iter(collection))`, which is O(1). Do not use `list(collection)[0]`, which copies the whole
+  collection. Inside a generator, pass a default, for example `next(iter(collection), None)`.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
 
@@ -115,7 +134,16 @@ paths:
 - When re-raising the same semantic error, use `type(err)(...)` to preserve its subclass.
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
 - Align a continued `assert` message with the condition, which is 7 columns past the indentation
-  level, the length of `assert `.
+  level, the length of `assert `. If the message starts on the `assert` line, align its
+  continuation lines with the opening quote instead.
+
+  ```python
+  assert pvinfo["mname"] == mname, \
+         f"Bad mechanism name '{pvinfo['mname']}', expected '{mname}'"
+
+  assert used_mname == mname, f"Set property '{pname}' using mechanism '{used_mname}', but " \
+                              f"'set_prop_cpus()' returned '{mname}'"
+  ```
 
 ## Function Signatures
 
@@ -147,6 +175,8 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - For helper wrappers, write `Arguments are the same as in 'main_function()'`, ending the sentence
   with a period.
 - Do not repeat types in `Args:`, `Returns:`, or `Yields:`. The signature already gives the type.
+- In a sub-class `Attributes:` section, document only the attributes the sub-class adds. Do not
+  refer to inherited attributes, for example with `*: All attributes of 'BaseTypedDict'`.
 - Keep descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
   cases.
 - Avoid exhaustive lists in descriptions unless completeness is part of the contract. Use
@@ -165,6 +195,27 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   Test: if a change in other code would make a part of the docstring wrong, remove that part.
   The same applies to comments on constants, attributes, and variables.
 
+### Public API Overviews
+
+- List public symbols in the module docstring, after the module description. Use the sections
+  "Public classes overview.", "Public functions overview.", "Public types overview.", and
+  "Public constants overview.", in this order, and skip empty sections. Follow each section
+  heading with a blank line and 4-space indented `- 'name' - description` lines. Quote
+  functions as `'name()'`.
+- List public methods in the class docstring under "Public methods overview.", including
+  `'close()'`. Group methods with numbered headings, such as `1. Reading features.`, followed by
+  8-space indented items. Use a flat list if there is only one group.
+- In a subclass, refer to the base class instead of repeating its methods: "Refer to
+  '<module>.<Class>' docstring for public methods overview." If the subclass adds methods,
+  continue with "In addition to the base class methods, provide the following public methods."
+  and list them.
+- Keep each description to one short phrase, starting in lowercase with a verb, such as
+  "return ...", "set ...", or "check ...".
+- When adding or documenting a public symbol, check that it belongs in its module. Search for its
+  users, including in other projects that use the library. Move or make protected any symbol that
+  only one other module uses, that is a helper used only by subclasses, or that does not match
+  the module purpose.
+
 ## Type Annotations
 
 - Import typing utilities under `TYPE_CHECKING`. Use `import typing` and
@@ -172,9 +223,14 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
 - Use the least restrictive collection type: `Iterable[T]` for one pass, `Sequence[T]` when
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
-- Omit the return annotation when a function or method returns `None`.
-- Annotate public module constants with a bare `Final`, for example `MAX_PORT: Final = 65535`.
-  Do not use `Final` for private constants with a leading underscore.
+- Omit the return annotation when a function or method returns `None`, unless it contains a bare
+  `return` statement. In that case, annotate it with `-> None`.
+- Annotate module constants, public and private, with a bare `Final`, for example
+  `MAX_PORT: Final = 65535`. A bare `Final` makes mypy infer literal types and reject
+  reassignment. Do not write the type, as in `_NAME: Final[str] = "foo"` or `_NAME: str = "foo"`,
+  because `str` is wider than the inferred `Literal["foo"]`.
+- Use `Final[T]` only when mypy cannot infer the type from the value, for example a dictionary with
+  `TypedDict` values or a tuple of `Literal` alias values.
 
 ## Operators and Dictionaries
 
