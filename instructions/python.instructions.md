@@ -356,3 +356,8 @@ wult.
   `type(err)(msg)`. `copy()` keeps the type and the attributes, and does not call the
   constructor.
 - Add data to an error without changing its message using `raise err.copy(cpu=cpu) from err`.
+- Put data that `ErrorAttrsTypedDict` does not define in `extra`, for example
+  `Error(msg, extra={"key": keypath})`. Do not add project-specific keys to
+  `ErrorAttrsTypedDict`.
+- When raising a different error class for an existing error, pass both kinds of data, for
+  example `ErrorNotSupported(str(err), extra=err.extra, **err.attrs)`.
