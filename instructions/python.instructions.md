@@ -191,6 +191,7 @@ even if this makes the change larger, and say so in the summary of the change.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
   pepc errors, see "pepc Errors".
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
+  For pepc errors, see "pepc Errors".
 - Align a continued `assert` message with the condition, which is 7 columns past the indentation
   level, the length of `assert `. If the message starts on the `assert` line, align its
   continuation lines with the opening quote instead.
@@ -352,12 +353,17 @@ wult.
   error class. Check `err.attrs` for the data instead of catching a class that carries it.
 - Pass error data as keyword arguments, for example `ErrorIO(msg, path=path, cpu=cpu)`. The rule
   to pass required parameters positionally does not apply to error data.
-- Re-raise an error with a new message using `raise err.copy(msg) from err`, not
-  `type(err)(msg)`. `copy()` keeps the type and the attributes, and does not call the
-  constructor.
-- Add data to an error without changing its message using `raise err.copy(cpu=cpu) from err`.
+- Add context to an error message using `raise err.wrap(msg) from err`. The new message is `msg`,
+  a colon, a newline, and the original message indented by 2 spaces. Do not build
+  `f"{msg}:\n{err.indent(2)}"` by hand. Build the message by hand only when text follows the
+  original message, or when `msg` ends with a full sentence.
+- Replace the message of an error using `raise err.copy(msg) from err`, not `type(err)(msg)`.
+- `wrap()` and `copy()` keep the type, the attributes, and the `extra` items, and do not call the
+  constructor. Both accept new attributes and `extra` items, for example
+  `raise err.copy(cpu=cpu) from err` adds data without changing the message.
 - Put data that `ErrorAttrsTypedDict` does not define in `extra`, for example
   `Error(msg, extra={"key": keypath})`. Do not add project-specific keys to
   `ErrorAttrsTypedDict`.
-- When raising a different error class for an existing error, pass both kinds of data, for
-  example `ErrorNotSupported(str(err), extra=err.extra, **err.attrs)`.
+- When raising a different error class for an existing error, use `err.wrap_as(cls, msg)` or
+  `err.copy_as(cls, msg)`, for example `raise err.wrap_as(ErrorNotSupported, msg) from err`.
+  They keep the attributes and the `extra` items. Creating a new error object drops them.
