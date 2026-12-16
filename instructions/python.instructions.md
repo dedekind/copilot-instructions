@@ -121,6 +121,8 @@ paths:
   collection. Inside a generator, pass a default, for example `next(iter(collection), None)`.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
+- Keep `__init__.py` files empty, without code or a docstring. Put the code in a regular module of
+  the package instead. Add code to `__init__.py` only with a strong reason.
 
 ## Scope
 
