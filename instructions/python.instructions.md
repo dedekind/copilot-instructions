@@ -127,6 +127,9 @@ paths:
   Return a collection only when it makes more sense or buys something, for example when callers
   need its length, indexing, or several passes, or when the function must finish all its work,
   such as validating every item, before the caller gets the first item.
+- Iterate over an iterator or a generator directly. Do not turn an iterator into a collection, for
+  example with `list()`, `tuple()`, or a comprehension, only to loop over the collection. Build a
+  collection only when the code needs its length, indexing, several passes, or set lookups.
 
 ## Scope
 
@@ -200,6 +203,11 @@ even if this makes the change larger, and say so in the summary of the change.
 - When a step fails after earlier steps changed something, say in the error message what was done
   and what was not, so that the caller knows the resulting state. For example, "Migrated guest
   'td0' to destination QEMU PID 300, but failed to kill source QEMU PID 100".
+- Keep `try` blocks narrow. Wrap only the statements that can raise the handled exception, so that
+  the `except` message describes the actual failure. An iterator may raise errors when it is
+  created or later, during iteration, in the `for` loop. To handle both without wrapping the loop
+  body, write a small generator that runs `yield from` on the iterator inside a `try` block and
+  handles the error in its `except`. Do not convert the iterator into a collection for this.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
   pepc errors, see "pepc Errors".
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
