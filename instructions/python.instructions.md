@@ -258,8 +258,10 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   refer to inherited attributes, for example with `*: All attributes of 'BaseTypedDict'`.
 - Keep descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
   cases.
-- Avoid exhaustive lists in descriptions unless completeness is part of the contract. Use
-  representative examples when they give enough context.
+- Give the idea and representative examples, not exhaustive lists, in module, class, and function
+  docstrings. A list of all features, commands, or options goes out of date after small changes.
+  List everything only when completeness is part of the contract, as in `Args:` or the public API
+  overviews.
 - List only `Error` subclasses in `Raises:`, never `Error` itself. Describe the error
   declaratively, not as an "if" clause, for example, `ErrorNotFound: The file does not exist.`,
   not `ErrorNotFound: If the file does not exist.`
