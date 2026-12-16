@@ -27,6 +27,12 @@ paths:
 - Prefer plural subjects for general statements, for example, "CPUs cache data", not "A CPU caches
   data". This also avoids "he or she".
 - Use established project terminology. Do not invent new terms unless needed for clarity.
+- Keep files and file objects apart in docstrings, comments, and messages. A file is named by a
+  path and exists whether it is open or not. A file object is what an `open()` call returns, with
+  its own mode and position. When the text means the object, write "file object", not "file",
+  "opened file", or "file handle". Use "file-like object" only for objects that provide some file
+  methods, such as `read()`, without implementing `typing.IO`.
+- Name file object variables `fobj`.
 
 ## Comments
 
