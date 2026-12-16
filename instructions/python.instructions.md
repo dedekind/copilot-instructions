@@ -123,6 +123,10 @@ paths:
   only for timestamps, such as times in log messages and file names.
 - Keep `__init__.py` files empty, without code or a docstring. Put the code in a regular module of
   the package instead. Add code to `__init__.py` only with a strong reason.
+- Prefer a generator to a function that builds and returns a list, tuple, or other collection.
+  Return a collection only when it makes more sense or buys something, for example when callers
+  need its length, indexing, or several passes, or when the function must finish all its work,
+  such as validating every item, before the caller gets the first item.
 
 ## Scope
 
