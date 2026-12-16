@@ -373,3 +373,37 @@ wult.
 - When raising a different error class for an existing error, use `err.wrap_as(cls, msg)` or
   `err.copy_as(cls, msg)`, for example `raise err.wrap_as(ErrorNotSupported, msg) from err`.
   They keep the attributes and the `extra` items. Creating a new error object drops them.
+
+### Tracebacks
+
+A traceback is for developers. Users see it only for bugs, or when they ask for debug output.
+
+- Treat an `Error` as an expected failure. Report it with its message only. Print its traceback
+  only in debug mode (`-d`), with `_LOG.debug_print_stacktrace()`.
+- In `main()`, catch `KeyboardInterrupt` and `Error` only. Do not catch unexpected exceptions,
+  such as a `KeyError` or `TypeError` caused by a bug. Python prints their full traceback.
+- Do not force a traceback for an expected error outside debug mode, for example with
+  `error_out(err, print_tb=True)`.
+- To report API misuse that the code tolerates, log a warning and print the stack at warning
+  level with `_LOG.print_stacktrace(level=Logging.WARNING)`.
+
+```python
+def main() -> int:
+    """
+    Run the 'foo' tool.
+
+    Returns:
+        The program exit code.
+    """
+
+    try:
+        _do_main()
+    except KeyboardInterrupt:
+        _LOG.info("\nInterrupted, exiting")
+    except Error as err:
+        _LOG.debug_print_stacktrace()
+        _LOG.error(str(err))
+        return 1
+
+    return 0
+```
