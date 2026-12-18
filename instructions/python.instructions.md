@@ -398,6 +398,7 @@ A traceback is for developers. Users see it only for bugs, or when they ask for 
   only in debug mode (`-d`), with `_LOG.debug_print_stacktrace()`.
 - In `main()`, catch `KeyboardInterrupt` and `Error` only. Do not catch unexpected exceptions,
   such as a `KeyError` or `TypeError` caused by a bug. Python prints their full traceback.
+- Return 130 (128 + SIGINT) on `KeyboardInterrupt` and 1 on `Error`.
 - Do not force a traceback for an expected error outside debug mode, for example with
   `error_out(err, print_tb=True)`.
 - To report API misuse that the code tolerates, log a warning and print the stack at warning
@@ -416,6 +417,7 @@ def main() -> int:
         _do_main()
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
+        return 130
     except Error as err:
         _LOG.debug_print_stacktrace()
         _LOG.error(str(err))
