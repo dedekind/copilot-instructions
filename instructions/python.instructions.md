@@ -399,6 +399,8 @@ A traceback is for developers. Users see it only for bugs, or when they ask for 
 - In `main()`, catch `KeyboardInterrupt` and `Error` only. Do not catch unexpected exceptions,
   such as a `KeyError` or `TypeError` caused by a bug. Python prints their full traceback.
 - Return 130 (128 + SIGINT) on `KeyboardInterrupt` and 1 on `Error`.
+- Configure the logger in `main()`, not at module level. `configure()` reads `sys.argv`, so
+  configuring it on import changes logging for every program that imports the module.
 - Do not force a traceback for an expected error outside debug mode, for example with
   `error_out(err, print_tb=True)`.
 - To report API misuse that the code tolerates, log a warning and print the stack at warning
@@ -414,6 +416,7 @@ def main() -> int:
     """
 
     try:
+        _LOG.configure(prefix=_OWN_NAME)
         _do_main()
     except KeyboardInterrupt:
         _LOG.info("\nInterrupted, exiting")
