@@ -95,6 +95,9 @@ paths:
 - Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
   that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
   example a `\d+` regex group.
+- Before calling the standard library directly, check whether `pepclibs.helperlibs` already wraps
+  the call, for example `Trivial.get_pid()` for `os.getpid()`, and use the wrapper. The wrappers
+  turn exceptions into `Error`. This applies to code you move or copy, too.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
@@ -113,6 +116,9 @@ paths:
   shared logic to a protected base class helper.
 - Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
   strings clearer.
+- Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
+  symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
+  `Path.resolve()` raises `RuntimeError` on a symlink loop.
 - Avoid `next()` on generators. For one value, use a `for` loop with `return` and a trailing
   `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
   pass a default or handle `StopIteration` explicitly.
@@ -256,8 +262,15 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Do not repeat types in `Args:`, `Returns:`, or `Yields:`. The signature already gives the type.
 - In a sub-class `Attributes:` section, document only the attributes the sub-class adds. Do not
   refer to inherited attributes, for example with `*: All attributes of 'BaseTypedDict'`.
-- Keep descriptions short. Put details in `Notes:` bullets and use `Examples:` for concrete
-  cases.
+- Keep descriptions short. Describe in the summary only what matters to the caller, in the terms
+  of the caller, for example, "Select the boot target that the PXE server gives the node" rather
+  than "Point the symlink at the configuration file". Put the remaining details that matter to
+  the caller, such as required privileges, refused inputs, and side effects, in `Notes:`
+  bullets. Put implementation details that do not concern the caller, such as temporary names
+  and the order of steps, in code comments. Use `Examples:` for concrete cases, especially when
+  the effect is hard to picture from the description.
+- Keep `Notes:` to at most 3 bullets with the most important details. Move the rest to code
+  comments next to the code they explain.
 - Give the idea and representative examples, not exhaustive lists, in module, class, and function
   docstrings. A list of all features, commands, or options goes out of date after small changes.
   List everything only when completeness is part of the contract, as in `Args:` or the public API
