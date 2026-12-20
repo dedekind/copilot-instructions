@@ -43,8 +43,15 @@ applyTo: "**"
   on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "go
   ahead" while a reviewed patch waits is ambiguous, ask. "commit, next" means commit, then propose
   the next item. Never chain commits without a user review in between.
-- Commit only your changes, by path, never with `git commit -a` or `git add -A`. Others may edit
-  the same checkout in parallel.
+- Commit only your changes, by path, never with `git commit -a`, `git add -A`, or `git add -u`.
+  Others may edit the same checkout in parallel. Check `git status --short` and `git diff` before
+  staging, and tell the user about foreign hunks instead of reverting or committing them. If a
+  file has foreign hunks, stage yours with `git apply --cached` of a filtered diff, check
+  `git diff --cached --stat`, and run plain `git commit -s`. `git commit -- FILE` would commit
+  the whole working tree file.
+- Others may commit to the same branch, so HEAD may not be yours. Never amend, rebase, or reset a
+  commit without checking `git log --oneline -3` first. Fix your committed patch with a new commit
+  when the branch is shared.
 
 ## Commit Messages
 
@@ -87,6 +94,8 @@ applyTo: "**"
   wrappers, copies, casts, or type widenings. Keep the local code honest even if a checker error
   stays, tell the user the exact change needed, and hold the dependent patch.
 - Put temporary scripts and their output in `/tmp`, never in the repository or the home directory.
+  Other agents share `/tmp`, so create a private directory first, such as
+  `mktemp -d /tmp/<task>-XXXX`, and keep diffs, commit messages, and scripts there.
 - Never push, force, reset, or delete branches without asking.
 
 ## Memory
