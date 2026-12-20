@@ -1,5 +1,5 @@
 ---
-description: "Use for all work with an AI agent. Covers the patch flow, shared checkout, commit messages, communication, autonomy limits, and memory."
+description: "Use for all work with an AI agent. Covers the patch flow, commit messages, communication, autonomy limits, and memory."
 applyTo: "**"
 ---
 
@@ -42,17 +42,6 @@ applyTo: "**"
   ahead" while a reviewed patch waits is ambiguous, ask. "commit, next" means commit, then propose
   the next item. Never chain commits without a user review in between.
 
-## Shared Checkout
-
-- The user and other agents edit the same checkout in parallel. Commit only your changes, never with
-  `git commit -a`, `git add -A`, or `git add -u`.
-- Check `git status --short` and `git diff` before staging, and that `git diff --cached` is empty.
-  Never revert or commit changes of others, tell the user about them.
-- If a file has only your changes, commit by path: `git commit -s <paths>`. If it also has changes
-  of others, stage your hunks with `git apply --cached` of a filtered diff, check
-  `git diff --cached --stat`, and commit with plain `git commit -s`. `git commit -- <file>` would
-  commit the whole working tree file, ignoring the staged hunks.
-
 ## Commit Messages
 
 - Write a short subject, well under 72 characters, in the project prefix style, such as "EPB, EPP:"
@@ -92,16 +81,11 @@ applyTo: "**"
 - Before adding a helper, check whether the project that owns the functionality, such as a shared
   library, has it or should have it. Do not work around limits of another project locally with
   wrappers, copies, casts, or type widenings. Keep the local code honest even if a checker error
-  stays, tell the user the exact change needed, add it to the TODO, and hold the dependent patch.
+  stays, tell the user the exact change needed, and hold the dependent patch.
 - Put temporary scripts and their output in `/tmp`, never in the repository or the home directory.
 - Never push, force, reset, or delete branches without asking.
 
-## Memory and TODO
+## Memory
 
-- Keep the work plan and the TODO in the agent memory, never in the repository. Each project has one
-  TODO, `<project>-TODO.md` in the agent memory directory of the project. Read it at the start of
-  work on the project. Add the items the user asks for ("add to todo" means edit this file) and the
-  findings that need an action.
-- The TODO holds only items that need an action. Remove items once they are done or need no action.
-  Do not keep history there.
+- Keep the work plan in the agent memory, never in the repository.
 - When the user gives a new rule, record it in the memory right away.
