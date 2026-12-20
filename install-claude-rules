@@ -85,7 +85,7 @@ def main():
     try:
         rules_dir.mkdir(parents=True, exist_ok=True)
         for src in srcs:
-            _install_rule(src=src, rules_dir=rules_dir)
+            _install_rule(src, rules_dir)
         _remove_stale_rules(instr_dir, rules_dir)
     except (Error, OSError) as err:
         print(f"Error: {err}", file=sys.stderr)
