@@ -112,6 +112,12 @@ paths:
   objects, such as a process manager or a connection, inherits `ClassHelpers.SimpleCloseContext`
   and releases them in `close()`. Prefer such a class over module functions that pass state between
   calls in dictionaries.
+- A helper does only what its name says. A question-like helper, such as `_need_sudo()`,
+  `_is_*()`, or `_has_*()`, returns a bool and reports a "no" answer as `False`, not as an error.
+  Put the code that raises an error for a failed precondition in a `_check_*()` helper, such as
+  `_check_sudo()`. A caller that needs both calls `_check_sudo()`, then branches on
+  `_need_sudo()`. When merging helpers to save a call, check that the merged name still describes
+  everything the function does. If it does not, keep two helpers.
 - Implement helpers used only by subclasses as protected methods of the base class, not as public
   module-level functions. Use `@staticmethod` if the helper does not use `self`.
 - When a subclass overrides a base class method, check which base class methods call the
