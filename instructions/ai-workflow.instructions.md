@@ -9,14 +9,13 @@ applyTo: "**"
 
 - One idea per patch. Do not mix a fix, a refactoring, a rename, a docstring change, and a feature,
   even in one file. A cleanup may touch many places if all changes are the same cleanup, for example
-  one pylint warning everywhere. Findings of one checker warning share one patch. A fix and its test
-  go together.
+  one pylint warning everywhere. A fix and its test go together.
 - Split the work into patches by idea before starting. Mention necessary side changes in the commit
   message, for example a local variable added to fit the line limit. Propose unrelated findings as
   later patches.
 - Before changing a file, bring it up to the style rules in separate cleanup patches: no linter or
   type checker warnings as configured in the project, and tests that cover the file. Propose the
-  cleanup scope first. Cleanup patches do not change behavior, verify that with tests or a before
+  cleanup scope first. Cleanup patches do not change behavior. Verify this with tests or a before
   and after comparison.
 - Before showing a patch, run the checks: linters, type checkers, and the tests that cover the
   change. Say in the patch summary which tests ran. Rerun all checkers after every change made
@@ -40,9 +39,9 @@ applyTo: "**"
 - Keep only one patch at a time in the working tree, unstaged. Keep later patches as patch files
   outside the repository.
 - Commit only when the user says "commit". Approving a plan, "ok" to an edit, "apply on top", or "go
-  on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "go
-  ahead" while a reviewed patch waits is ambiguous, ask. "commit, next" means commit, then propose
-  the next item. Never chain commits without a user review in between.
+  on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "Go
+  ahead" while a reviewed patch waits is ambiguous, so ask. "Commit, next" means commit, then
+  propose the next item. Never chain commits without a user review in between.
 - Commit only your changes, by path, never with `git commit -a`, `git add -A`, or `git add -u`.
   Others may edit the same checkout in parallel. Check `git status --short` and `git diff` before
   staging, and tell the user about foreign hunks instead of reverting or committing them. If a
@@ -71,6 +70,8 @@ applyTo: "**"
   "Generated with" footers, or an AI `Signed-off-by`. This holds after a context compaction too.
   Always add the user's `Signed-off-by` (`git commit -s`), also on applied patches, after the
   author's.
+- When explaining slowness or flakiness in commit messages, comments, or docstrings, do not mention
+  CI. Describe the condition, for example "the SSH handshake may take over 1 second".
 
 ## Communication
 
@@ -79,8 +80,6 @@ applyTo: "**"
 - Verify a claim before reporting it as a fact: reproduce the bug, run the code, read the real
   output.
 - Keep answers short. Lead with what the user needs to decide.
-- When explaining slowness or flakiness in commit messages, comments, or docstrings, do not mention
-  CI. Describe the condition, for example "the SSH handshake may take over 1 second".
 
 ## Autonomy Limits
 
@@ -101,4 +100,5 @@ applyTo: "**"
 ## Memory
 
 - Keep the work plan in the agent memory, never in the repository.
-- When the user gives a new rule, record it in the memory right away.
+- When the user gives a new rule, record it in the memory right away. If the rule applies beyond
+  the current task, also propose adding it to these instructions.
