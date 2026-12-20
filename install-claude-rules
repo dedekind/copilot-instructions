@@ -3,7 +3,8 @@
 Install the instructions as Claude Code rules.
 
 Create a symlink in '~/.claude/rules' for every instructions file. Name each symlink
-'dedekind-<name>.md' to avoid overriding rules from other sources.
+'dedekind-<name>.md' to avoid overriding rules from other sources. Remove the symlinks of
+instructions files that no longer exist.
 """
 
 import sys
@@ -53,6 +54,27 @@ def _install_rule(src: Path, rules_dir: Path):
     dst.symlink_to(src)
     print(f"Installed '{dst}' -> '{src}'")
 
+def _remove_stale_rules(instr_dir: Path, rules_dir: Path):
+    """
+    Remove rule symlinks that point to missing files in the instructions directory.
+
+    Args:
+        instr_dir: Path to the instructions directory.
+        rules_dir: Path to the Claude Code rules directory.
+    """
+
+    for dst in sorted(rules_dir.glob(f"{_PREFIX}*.md")):
+        if not dst.is_symlink():
+            continue
+
+        # Symlinks to other directories may belong to another checkout of the instructions.
+        target = dst.readlink()
+        if target.parent != instr_dir or target.exists():
+            continue
+
+        dst.unlink()
+        print(f"Removed stale '{dst}' -> '{target}'")
+
 def main():
     """The script entry point."""
 
@@ -64,6 +86,7 @@ def main():
         rules_dir.mkdir(parents=True, exist_ok=True)
         for src in srcs:
             _install_rule(src=src, rules_dir=rules_dir)
+        _remove_stale_rules(instr_dir, rules_dir)
     except (Error, OSError) as err:
         print(f"Error: {err}", file=sys.stderr)
         raise SystemExit(1) from err

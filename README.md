@@ -31,8 +31,9 @@ Run the `install-claude-rules` script to install the instructions as Claude Code
 
 The script creates a symlink for each instructions file and adds the `dedekind-` prefix to its
 name, for example, `dedekind-python.md`. The prefix prevents conflicts with rules from other
-sources. Edits to the instructions take effect without reinstalling. Rerun the script after adding
-a new instructions file.
+sources. Edits to the instructions take effect without reinstalling. Rerun the script after adding,
+removing, or renaming an instructions file. The script removes the symlinks of instructions files
+that no longer exist.
 
 **Note**: Claude Code loads a rule with `paths` globs in the frontmatter only when it works with
 matching files, for example, `**/*.py` for the Python rules. It loads a rule without `paths`, such
