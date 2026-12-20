@@ -21,6 +21,8 @@ applyTo: "**"
 - Before showing a patch, run the checks: linters, type checkers, and the tests that cover the
   change. Say in the patch summary which tests ran. Rerun all checkers after every change made
   because of a review, however small, and rerun the line-length check right before committing.
+- Show every patch together with its proposed commit message, whatever its size. Show the updated
+  message again when the AI review or the user changes the patch, or when the message changes.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
   separate worktree or temporary directory. Never stash or check out in the user working tree.
 - Every patch gets an independent AI review before the commit, no exceptions: a fresh agent, not a
@@ -29,9 +31,9 @@ applyTo: "**"
   findings and what you fixed or rejected and why. Only the order depends on the patch size.
 
   - Small patches (wording, renames, style, version bumps): review first, then show the user.
-  - Bigger patches (fixes, improvements, new behavior, test logic): show the user the diff and the
-    proposed commit message first. Run the review only after the user agrees with the direction.
-    When unsure, treat a patch as bigger.
+  - Bigger patches (fixes, improvements, new behavior, test logic): show the user the patch and a
+    draft commit message first. Run the review only after the user agrees with the direction. When
+    unsure, treat a patch as bigger.
   - If the user says "commit" before the review ran, run it first, and commit only if it is clean.
     Otherwise report the findings.
 
