@@ -70,8 +70,6 @@ applyTo: "**"
   "Generated with" footers, or an AI `Signed-off-by`. This holds after a context compaction too.
   Always add the user's `Signed-off-by` (`git commit -s`), also on applied patches, after the
   author's.
-- When explaining slowness or flakiness in commit messages, comments, or docstrings, do not mention
-  CI. Describe the condition, for example "the SSH handshake may take over 1 second".
 
 ## Communication
 
