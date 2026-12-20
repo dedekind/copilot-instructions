@@ -9,12 +9,16 @@ paths:
 
 ## Wording
 
+- Keep docstrings, comments, and messages dense.
 - Do not use em-dashes, en-dashes, or `--` as a dash. Rewrite with a comma, period, or separate
   sentence.
 - Do not use semicolons as sentence punctuation. Use a comma or period.
 - Put commas and periods outside closing quotation marks. Write "foo", not "foo,".
 - Put punctuation outside backticks. Never end inline code with a comma or period.
 - Use one space between sentences.
+- End the sentence that introduces a list with a period. Use a colon only when the list is a simple
+  enumeration or the items are short labels. Docstring section headings, such as `Args:`, keep
+  their colon.
 - Use simple, direct wording. Name the specific component, event, condition, or behavior instead
   of "it" or "this". Avoid filler words such as "generally", "basically", "roughly", "seems", and
   "typically" unless uncertainty matters.
@@ -279,7 +283,7 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   declaratively, not as an "if" clause, for example, `ErrorNotFound: The file does not exist.`,
   not `ErrorNotFound: If the file does not exist.`
 - Align continuation text in docstring sections two columns after the colon.
-- A docstring documents only its own function, class, or attribute. Do not mention:
+- A docstring documents only its own function, class, or attribute. Do not mention the following.
 
   - How callers use it today. Bad: `id: Guest ID, used in file names.` Good: `id: Guest ID.`
   - Behavior implemented in another function. Bad:
