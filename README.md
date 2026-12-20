@@ -11,6 +11,8 @@ Copilot instructions shared between projects such as `pepc`, `wult`, and `stats-
 | `markdown.instructions.md`    | Markdown files     | Markdown formatting, Notes, and links              |
 | `python.instructions.md`      | Python files       | Python style, docstrings, typing, and tests        |
 | `pepc.instructions.md`        | Python files       | pepclibs helpers, errors, and tracebacks           |
+| `yaml.instructions.md`        | YAML files         | Comments in YAML files                             |
+| `ansible.instructions.md`     | YAML files         | Ansible conditions and Jinja filters               |
 
 ## Usage
 
