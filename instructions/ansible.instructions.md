@@ -1,5 +1,5 @@
 ---
-description: "Use when editing Ansible YAML files, such as task files and playbooks. Covers conditions and Jinja filters."
+description: "Use when editing Ansible YAML files, such as task files and playbooks. Covers modules, task placement, conditions, and Jinja filters."
 applyTo: "**/*.yml,**/*.yaml"
 paths:
   - "**/*.yml"
@@ -9,6 +9,12 @@ paths:
 # Ansible Style
 
 These rules apply to Ansible files, such as task files and playbooks. They add to the YAML rules.
+
+## Tasks
+
+- Use short module names, such as `command` and `copy`, not `ansible.builtin.command`.
+- Put system setup that a feature needs, such as SELinux or firewall rules, in the task file of
+  that feature.
 
 ## Complex Conditions
 
@@ -26,7 +32,7 @@ These rules apply to Ansible files, such as task files and playbooks. They add t
 #   - The file does not exist.
 #   - The file has a different owner or group.
 - name: Write '{{ conf_path }}'
-  ansible.builtin.template:
+  template:
     src: app.conf.j2
     dest: "{{ conf_path }}"
   vars:

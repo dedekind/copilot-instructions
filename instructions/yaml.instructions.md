@@ -1,5 +1,5 @@
 ---
-description: "Use when editing YAML files, such as configuration files and Ansible task files. Covers comments."
+description: "Use when editing YAML files, such as configuration files and Ansible task files. Covers formatting and comments."
 applyTo: "**/*.yml,**/*.yaml"
 paths:
   - "**/*.yml"
@@ -10,6 +10,12 @@ paths:
 
 These rules apply to YAML files that people read and edit, such as configuration files and
 Ansible task files.
+
+## Formatting
+
+- Start each file with the `# -*- coding: utf-8 -*-` header.
+- Keep lines at most 100 characters.
+- Mark temporary notes with `TODO:`.
 
 ## Comments
 
