@@ -36,7 +36,6 @@ paths:
   its own mode and position. When the text means the object, write "file object", not "file",
   "opened file", or "file handle". Use "file-like object" only for objects that provide some file
   methods, such as `read()`, without implementing `typing.IO`.
-- Name file object variables `fobj`.
 
 ## Comments
 
@@ -49,13 +48,29 @@ paths:
   measurements in the commit message and name the host.
 - Make each comment self-contained. Do not write "under the same conditions as above", list the
   conditions.
+- Put a blank line before a comment line, unless the comment is the first line of a block. A
+  comment and the code it describes form one group.
+- Do not use separator comments to divide files or classes. Refactor code that needs them.
 
 ## Formatting
 
 - Do not use trailing spaces. End files with a single newline.
 - Keep lines at or below 100 characters.
-- Capitalize log and exception messages at the start and after every colon. One-line messages
-  have no final period. Multi-line messages use periods.
+- Use backslash continuation only outside parentheses, never inside them. Inside parentheses, rely
+  on implicit line joining.
+- Keep comprehensions and generator expressions on one line within the line-length limit. If
+  they do not fit, use a normal `for` loop instead of wrapping the expression across lines.
+- Use blank lines to separate logical ideas. Keep lines belonging to the same idea together.
+  Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
+  would reduce clarity.
+- Put a blank line between the code that does something and the log call that reports it.
+- Separate a statement wrapped over several lines from the neighbouring statements with a blank
+  line, unless the neighbour is a single closely related line.
+- Do not add a blank line before `except`, `finally`, or `else`.
+- Add a blank line between class methods.
+
+## Imports
+
 - Prefer module imports, such as `from X import Mod` followed by `Mod.symbol`. Exceptions include
   error classes, `typing` and `types` symbols such as `from types import SimpleNamespace`,
   `pathlib` classes such as `from pathlib import Path`, and established ecosystem patterns such as
@@ -67,31 +82,21 @@ paths:
 - In pepclibs, modules in `pepclibs.helperlibs` must not import from other pepclibs packages.
   Their docstrings and comments must not refer to pepc either, because the helper libraries may
   move out of pepc. Name the module or the concept instead, such as "in process manager terms".
+
+## Naming
+
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
-- Do not declare instance attributes in a class body with a type annotation and no value. Annotate
-  them where `__init__()` assigns them. Typed dicts, named tuples, and `Protocol` classes are
-  exceptions.
-- Add a blank line between class methods.
+- Name file object variables `fobj`.
+
+## Code Organization
+
 - Define a function or method above the functions and methods that call it, callee above caller.
   In a class, put `__init__()` first and `close()` right after it, and put the helpers that only
   `close()` calls right after `close()`.
-- Pass arguments for parameters that have default values as keyword arguments, in the same
-  order as the signature. Pass required parameters positionally, for example
-  `copy(src, dst, follow_symlinks=False)`, not `copy(src, dst=dst, follow_symlinks=False)`.
-- Use backslash continuation only outside parentheses, never inside them. Inside parentheses, rely
-  on implicit line joining.
-- Do not add a blank line before `except`, `finally`, or `else`.
-- Do not use separator comments to divide files or classes. Refactor code that needs them.
-- Keep comprehensions and generator expressions on one line within the line-length limit. If
-  they do not fit, use a normal `for` loop instead of wrapping the expression across lines.
-- Use blank lines to separate logical ideas. Keep lines belonging to the same idea together.
-  Aim for groups of at most six lines. Longer groups should be rare and used only when splitting
-  would reduce clarity.
-- Put a blank line before a comment line, unless the comment is the first line of a block. A
-  comment and the code it describes form one group.
-- Put a blank line between the code that does something and the log call that reports it.
-- Separate a statement wrapped over several lines from the neighbouring statements with a blank
-  line, unless the neighbour is a single closely related line.
+- Implement helpers used only by subclasses as protected methods of the base class, not as public
+  module-level functions. Use `@staticmethod` if the helper does not use `self`.
+- Keep `__init__.py` files empty, without code or a docstring. Put the code in a regular module of
+  the package instead. Add code to `__init__.py` only with a strong reason.
 
 ## Coding Practices
 
@@ -103,7 +108,6 @@ paths:
   constants, wrap the literal in `MappingProxyType()`. Prefer immutable collections elsewhere
   too, unless the code mutates them.
 - In pepclibs, use `_sysfs_io` methods for file I/O.
-- Prefix errors for impossible states with `BUG:`.
 - Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
   that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
   example a `\d+` regex group.
@@ -116,6 +120,26 @@ paths:
   prompting. Code that talks to the user, such as a command-line tool, may prompt.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
+- A helper does only what its name says. A question-like helper, such as `_need_sudo()`,
+  `_is_*()`, or `_has_*()`, returns a bool and reports a "no" answer as `False`, not as an error.
+  Put the code that raises an error for a failed precondition in a `_check_*()` helper, such as
+  `_check_sudo()`. A caller that needs both calls `_check_sudo()`, then branches on
+  `_need_sudo()`. When merging helpers to save a call, check that the merged name still describes
+  everything the function does. If it does not, keep two helpers.
+- When a subclass overrides a base class method, check which base class methods call the
+  overridden one through `self`. Calling those methods through `super()` runs the override again
+  and can recurse. Call a base class method that does not use the overridden one, or move the
+  shared logic to a protected base class helper.
+- Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
+  strings clearer.
+- Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
+  symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
+  `Path.resolve()` raises `RuntimeError` on a symlink loop.
+- Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
+  only for timestamps, such as times in log messages and file names.
+
+### Resource Cleanup
+
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
   well-justified reason because its timing is non-deterministic and it silently swallows exceptions.
 - Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
@@ -128,23 +152,16 @@ paths:
   `yield`). The `try` wraps the `with` body of the caller, so neither side shows the code that
   runs. Use a class that inherits `ClassHelpers.SimpleCloseContext`, or a method that calls a
   function inside a plain `try` block, such as `run_test(name, func, **kwargs)`.
-- A helper does only what its name says. A question-like helper, such as `_need_sudo()`,
-  `_is_*()`, or `_has_*()`, returns a bool and reports a "no" answer as `False`, not as an error.
-  Put the code that raises an error for a failed precondition in a `_check_*()` helper, such as
-  `_check_sudo()`. A caller that needs both calls `_check_sudo()`, then branches on
-  `_need_sudo()`. When merging helpers to save a call, check that the merged name still describes
-  everything the function does. If it does not, keep two helpers.
-- Implement helpers used only by subclasses as protected methods of the base class, not as public
-  module-level functions. Use `@staticmethod` if the helper does not use `self`.
-- When a subclass overrides a base class method, check which base class methods call the
-  overridden one through `self`. Calling those methods through `super()` runs the override again
-  and can recurse. Call a base class method that does not use the overridden one, or move the
-  shared logic to a protected base class helper.
-- Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
-  strings clearer.
-- Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
-  symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
-  `Path.resolve()` raises `RuntimeError` on a symlink loop.
+
+### Iterators and Generators
+
+- Prefer a generator to a function that builds and returns a list, tuple, or other collection.
+  Return a collection only when it makes more sense or buys something, for example when callers
+  need its length, indexing, or several passes, or when the function must finish all its work,
+  such as validating every item, before the caller gets the first item.
+- Iterate over an iterator or a generator directly. Do not turn an iterator into a collection, for
+  example with `list()`, `tuple()`, or a comprehension, only to loop over the collection. Build a
+  collection only when the code needs its length, indexing, several passes, or set lookups.
 - Avoid `next()` on generators and other iterators that compute values. For one value, use a `for`
   loop with `return` and a trailing `raise`. For a default on an empty iterator, use
   `for`/`break`/`else`. If `next()` is unavoidable, pass a default or handle `StopIteration`
@@ -153,17 +170,6 @@ paths:
   `next(iter(collection))`, which is O(1). Do not use `list(collection)[0]`, which copies the whole
   collection. Inside a generator, pass a default, for example `next(iter(collection), None)`,
   because a `StopIteration` raised inside a generator turns into a `RuntimeError`.
-- Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
-  only for timestamps, such as times in log messages and file names.
-- Keep `__init__.py` files empty, without code or a docstring. Put the code in a regular module of
-  the package instead. Add code to `__init__.py` only with a strong reason.
-- Prefer a generator to a function that builds and returns a list, tuple, or other collection.
-  Return a collection only when it makes more sense or buys something, for example when callers
-  need its length, indexing, or several passes, or when the function must finish all its work,
-  such as validating every item, before the caller gets the first item.
-- Iterate over an iterator or a generator directly. Do not turn an iterator into a collection, for
-  example with `list()`, `tuple()`, or a comprehension, only to loop over the collection. Build a
-  collection only when the code needs its length, indexing, several passes, or set lookups.
 
 ## Scope
 
@@ -202,6 +208,9 @@ even if this makes the change larger, and say so in the summary of the change.
 
 - Fit as many arguments as possible on the first line of a call. Align continuation lines with
   the character after the opening parenthesis.
+- Pass arguments for parameters that have default values as keyword arguments, in the same
+  order as the signature. Pass required parameters positionally, for example
+  `copy(src, dst, follow_symlinks=False)`, not `copy(src, dst=dst, follow_symlinks=False)`.
 - Assign long tuple, list, and dictionary literals, or those with more than 3 elements, to named
   variables before passing them to a function or iterating over them in a loop. Short literals may
   be inlined.
@@ -214,6 +223,8 @@ even if this makes the change larger, and say so in the summary of the change.
 
 ## Strings
 
+- Capitalize log and exception messages at the start and after every colon. One-line messages
+  have no final period. Multi-line messages use periods.
 - Maximize the first line length of a multi-line string, aiming for 95 to 100 characters.
 - Put each continuation line in its own string literal, aligned with the opening quote. If the
   string starts as an f-string, give every continuation literal an `f` prefix, even without
@@ -242,6 +253,7 @@ even if this makes the change larger, and say so in the summary of the change.
   created or later, during iteration, in the `for` loop. To handle both without wrapping the loop
   body, write a small generator that runs `yield from` on the iterator inside a `try` block and
   handles the error in its `except`. Do not convert the iterator into a collection for this.
+- Prefix errors for impossible states with `BUG:`.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
   pepc errors, see "pepc Errors".
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
@@ -401,6 +413,9 @@ Naming conventions:
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
 - Omit the return annotation when a function or method returns `None`, unless it contains a bare
   `return` statement. In that case, annotate it with `-> None`.
+- Do not declare instance attributes in a class body with a type annotation and no value. Annotate
+  them where `__init__()` assigns them. Typed dicts, named tuples, and `Protocol` classes are
+  exceptions.
 - Annotate module constants, public and private, with a bare `Final`, for example
   `MAX_PORT: Final = 65535`. A bare `Final` makes mypy infer literal types and reject
   reassignment. Do not write the type, as in `_NAME: Final[str] = "foo"` or `_NAME: str = "foo"`,
