@@ -260,7 +260,7 @@ even if this makes the change larger, and say so in the summary of the change.
 
 Keep a fitting signature on one line. Otherwise, put one parameter on each line and align
 continuations with the first parameter. For a long return type, use a backslash continuation and
-align the type at a four-character boundary near column 100.
+indent the type by the largest multiple of 4 that keeps the line within 100 characters.
 
 ```python
 def method(self,
@@ -270,7 +270,7 @@ def method(self,
 def read_features(self,
                   fnames: Sequence[str],
                   cpus: Sequence[int]) -> \
-                       Generator[tuple[int, dict[str, FeatureValueType]], None, None]:
+                                    Generator[tuple[int, dict[str, FeatureValueType]], None, None]:
 ```
 
 ## Docstrings

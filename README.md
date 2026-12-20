@@ -34,5 +34,6 @@ name, for example, `dedekind-python.md`. The prefix prevents conflicts with rule
 sources. Edits to the instructions take effect without reinstalling. Rerun the script after adding
 a new instructions file.
 
-**Note**: Claude Code loads each rule only when it works with files matching the `paths` globs in
-the rule frontmatter, for example, `**/*.py` for the Python rules.
+**Note**: Claude Code loads a rule with `paths` globs in the frontmatter only when it works with
+matching files, for example, `**/*.py` for the Python rules. It loads a rule without `paths`, such
+as the AI workflow rules, in every session.

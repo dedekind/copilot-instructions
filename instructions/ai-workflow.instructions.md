@@ -30,8 +30,8 @@ applyTo: "**"
   bugs, broken rules, and missing tests. Review again after any change to the diff. Report the
   findings and what you fixed or rejected and why. Only the order depends on the patch size.
 
-  - Small patches (wording, renames, style, version bumps): review first, then show the user.
-  - Bigger patches (fixes, improvements, new behavior, test logic): show the user the patch and a
+  - Small patches (wording, renames, style, version bumps): Review first, then show the user.
+  - Bigger patches (fixes, improvements, new behavior, test logic): Show the user the patch and a
     draft commit message first. Run the review only after the user agrees with the direction. When
     unsure, treat a patch as bigger.
   - If the user says "commit" before the review ran, run it first, and commit only if it is clean.

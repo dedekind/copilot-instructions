@@ -37,7 +37,8 @@ paths:
 - Hard-wrap prose at 100 characters, filling lines close to the limit before wrapping. Never split
   a link, inline code, bold span, or italic span across lines, even if the previous line ends up
   short. Put a link that does not fit within 100 characters on its own line. Do not hard-wrap
-  headings, table rows, or lines inside fenced code blocks. These may exceed 100 characters.
+  headings, table rows, frontmatter, or lines inside fenced code blocks. These may exceed 100
+  characters.
 - Keep each paragraph focused on one idea and to about 7 lines. Start a paragraph with a
   transition when its relation to the previous paragraph is not obvious.
 - Surround headings, lists, and fenced code blocks with a blank line above and below.
