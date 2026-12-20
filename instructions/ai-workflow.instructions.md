@@ -55,11 +55,22 @@ applyTo: "**"
 
 ## Commit Messages
 
-- Write a short subject and a dense body of 2-4 lines without filler.
-- Structure the body as background, problem, solution.
-- Make the kind of change clear: fix (say what was broken), improvement (of what), or cleanup
-  (say "no functional changes").
-- No `Co-Authored-By` trailers or other AI attribution. Keep `Signed-off-by`.
+- Write a short subject, well under 72 characters, in the project prefix style, such as "EPB, EPP:"
+  or "<Module>:".
+- Write a dense body wrapped at 72 characters, without filler and without restating the diff. A
+  simple patch gets one paragraph of 2-4 lines. A complex patch gets background, problem, and
+  solution, a paragraph each. Add an example to the problem, such as a reproducer or a bad input,
+  when it helps the reader.
+- Say the kind of change in the subject when it fits ("Fix ...", "Clean up ..."), otherwise in the
+  first sentence of the body. A fix says what was broken, the visible symptom, and when it shows up.
+  An improvement says of what. A cleanup says "no functional changes". A checker silencing names the
+  checker. If more than one kind applies, split the patch.
+- In a commit message heredoc, leave a blank line after the subject. Check the result with
+  `git log -1 --format=%B`.
+- No AI attribution in commits, patches, or pull requests: no `Co-Authored-By`, `Assisted-by`,
+  "Generated with" footers, or an AI `Signed-off-by`. This holds after a context compaction too.
+  Always add the user's `Signed-off-by` (`git commit -s`), also on applied patches, after the
+  author's.
 
 ## Communication
 
