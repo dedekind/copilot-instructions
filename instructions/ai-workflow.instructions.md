@@ -1,5 +1,5 @@
 ---
-description: "Use for all work with an AI agent. Covers the patch flow, commit messages, communication, autonomy limits, and memory."
+description: "Use for all work with an AI agent. Covers the patch flow, shared checkout, commit messages, communication, autonomy limits, and memory."
 applyTo: "**"
 ---
 
@@ -7,23 +7,51 @@ applyTo: "**"
 
 ## Patch Flow
 
-- One idea per patch. A cleanup may touch many places, but only for one logical change.
-  Present patches one at a time. Never chain commits without a user review in between.
+- One idea per patch. Do not mix a fix, a refactoring, a rename, a docstring change, and a feature,
+  even in one file. A cleanup may touch many places if all changes are the same cleanup, for example
+  one pylint warning everywhere. Findings of one checker warning share one patch. A fix and its test
+  go together.
+- Split the work into patches by idea before starting. Mention necessary side changes in the commit
+  message, for example a local variable added to fit the line limit. Propose unrelated findings as
+  later patches.
+- Before changing a file, bring it up to the style rules in separate cleanup patches: no linter or
+  type checker warnings as configured in the project, and tests that cover the file. Propose the
+  cleanup scope first. Cleanup patches do not change behavior, verify that with tests or a before
+  and after comparison.
 - Before showing a patch, run the checks: linters, type checkers, and the tests that cover the
-  change.
+  change. Say in the patch summary which tests ran. Rerun all checkers after every change made
+  because of a review, however small, and rerun the line-length check right before committing.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
   separate worktree or temporary directory. Never stash or check out in the user working tree.
-- Every patch gets an independent AI review before the commit: a fresh agent, given the diff
-  without your conclusions. Only the order depends on the patch size:
+- Every patch gets an independent AI review before the commit, no exceptions: a fresh agent, not a
+  fork, gets the diff, the goal, and the instruction files, without your conclusions, and looks for
+  bugs, broken rules, and missing tests. Review again after any change to the diff. Report the
+  findings and what you fixed or rejected and why. Only the order depends on the patch size.
 
   - Small patches (wording, renames, style, version bumps): review first, then show the user.
-  - Bigger patches (fixes, improvements, new behavior): show the user the diff and the proposed
-    commit message first. Run the review only after the user agrees with the direction.
-  - If the user says "commit" before the review ran, run it first, and commit only if it is
-    clean. Otherwise report the findings.
+  - Bigger patches (fixes, improvements, new behavior, test logic): show the user the diff and the
+    proposed commit message first. Run the review only after the user agrees with the direction.
+    When unsure, treat a patch as bigger.
+  - If the user says "commit" before the review ran, run it first, and commit only if it is clean.
+    Otherwise report the findings.
 
-- Commit only when the user says "commit", only your files, by path (`git commit -s <paths>`).
-  "commit, next" means commit, then propose the next item.
+- Keep only one patch at a time in the working tree, unstaged. Keep later patches as patch files
+  outside the repository.
+- Commit only when the user says "commit". Approving a plan, "ok" to an edit, "apply on top", or "go
+  on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "go
+  ahead" while a reviewed patch waits is ambiguous, ask. "commit, next" means commit, then propose
+  the next item. Never chain commits without a user review in between.
+
+## Shared Checkout
+
+- The user and other agents edit the same checkout in parallel. Commit only your changes, never with
+  `git commit -a`, `git add -A`, or `git add -u`.
+- Check `git status --short` and `git diff` before staging, and that `git diff --cached` is empty.
+  Never revert or commit changes of others, tell the user about them.
+- If a file has only your changes, commit by path: `git commit -s <paths>`. If it also has changes
+  of others, stage your hunks with `git apply --cached` of a filtered diff, check
+  `git diff --cached --stat`, and commit with plain `git commit -s`. `git commit -- <file>` would
+  commit the whole working tree file, ignoring the staged hunks.
 
 ## Commit Messages
 
@@ -40,18 +68,29 @@ applyTo: "**"
 - Verify a claim before reporting it as a fact: reproduce the bug, run the code, read the real
   output.
 - Keep answers short. Lead with what the user needs to decide.
+- When explaining slowness or flakiness in commit messages, comments, or docstrings, do not mention
+  CI. Describe the condition, for example "the SSH handshake may take over 1 second".
 
 ## Autonomy Limits
 
 - Run read-only and test commands without asking.
-- Never modify another repository without asking. Reading it is fine. When you find a problem in
-  another project, or need a change there, write a self-contained task for an agent focused on
-  that repository.
+- Work only in the current project. Reading other projects is fine, but never modify them, not even
+  one line, unless the user asks for that specific change. Otherwise write a self-contained task for
+  an agent focused on that project: the problem, the proposed change or API, and how the current
+  project uses it.
+- Before adding a helper, check whether the project that owns the functionality, such as a shared
+  library, has it or should have it. Do not work around limits of another project locally with
+  wrappers, copies, casts, or type widenings. Keep the local code honest even if a checker error
+  stays, tell the user the exact change needed, add it to the TODO, and hold the dependent patch.
+- Put temporary scripts and their output in `/tmp`, never in the repository or the home directory.
 - Never push, force, reset, or delete branches without asking.
 
 ## Memory and TODO
 
-- Keep the work plan and the TODO in the agent memory, never in the repository.
-- The TODO holds only items that need an action. Remove items once they are done or need no
-  action. Do not keep history there.
+- Keep the work plan and the TODO in the agent memory, never in the repository. Each project has one
+  TODO, `<project>-TODO.md` in the agent memory directory of the project. Read it at the start of
+  work on the project. Add the items the user asks for ("add to todo" means edit this file) and the
+  findings that need an action.
+- The TODO holds only items that need an action. Remove items once they are done or need no action.
+  Do not keep history there.
 - When the user gives a new rule, record it in the memory right away.
