@@ -41,6 +41,8 @@ applyTo: "**"
   on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "go
   ahead" while a reviewed patch waits is ambiguous, ask. "commit, next" means commit, then propose
   the next item. Never chain commits without a user review in between.
+- Commit only your changes, by path, never with `git commit -a` or `git add -A`. Others may edit
+  the same checkout in parallel.
 
 ## Commit Messages
 
