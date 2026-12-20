@@ -28,6 +28,22 @@ paths:
   measurements in the commit message and name the host.
 - Make each comment self-contained. Do not write "under the same conditions as above", list the
   conditions.
+- Describe a data structure or a regular expression with an example, not with prose. The example
+  shows what the code cannot: the shape of the data or an input that matches. For a dictionary or
+  another collection, show one typical entry with real keys and values, and use a placeholder such
+  as `<mtime>` for values that do not matter. For a regular expression, show an input string that
+  matches it and name what the groups capture. Use prose only for what the example cannot show. An
+  example on its own comment line needs no period.
+
+  ```python
+  # The symlinks to the node directories, for example:
+  #   'C0A86402': ('cpx0', <mtime>, '../node/cpx0/fedora44-pxelinux.cfg')
+  links: dict[str, tuple[str, float, str]] = {}
+
+  # For example, '50-sut0-pmeter.rules' gives the SUT name 'sut0' and the rule kind 'pmeter'.
+  rules_regex = r"^\d+-(.+)-(pmeter|serial)\.rules$"
+  ```
+
 - Put a blank line before a comment line, unless the comment is the first line of a block. A
   comment and the code it describes form one group.
 - Do not use separator comments to divide files or classes. Refactor code that needs them.
