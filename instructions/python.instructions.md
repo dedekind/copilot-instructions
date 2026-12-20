@@ -43,6 +43,12 @@ paths:
 - End comments with a period. Place comments on separate lines before code and explain why, not
   what. Do not append comments to code lines. Short one-off markers, such as a TODO or a note on a
   `from __future__` import, may remain inline.
+- Describe the code as it is now. Do not mention its history or compare it with code that no
+  longer exists. If a comment compares two things, name both.
+- Do not put numbers measured on a specific host, such as "about 0.2 s", in comments. Put
+  measurements in the commit message and name the host.
+- Make each comment self-contained. Do not write "under the same conditions as above", list the
+  conditions.
 
 ## Formatting
 
@@ -59,6 +65,8 @@ paths:
 - Do not import names with a leading underscore from other modules. Make a name public if other
   modules use it. Importing private modules, such as `_SysfsIO`, is fine.
 - In pepclibs, modules in `pepclibs.helperlibs` must not import from other pepclibs packages.
+  Their docstrings and comments must not refer to pepc either, because the helper libraries may
+  move out of pepc. Name the module or the concept instead, such as "in process manager terms".
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
 - Do not declare instance attributes in a class body with a type annotation and no value. Annotate
   them where `__init__()` assigns them. Typed dicts, named tuples, and `Protocol` classes are
@@ -116,6 +124,10 @@ paths:
   objects, such as a process manager or a connection, inherits `ClassHelpers.SimpleCloseContext`
   and releases them in `close()`. Prefer such a class over module functions that pass state between
   calls in dictionaries.
+- Do not write generator context managers (`@contextlib.contextmanager` with `try` around
+  `yield`). The `try` wraps the `with` body of the caller, so neither side shows the code that
+  runs. Use a class that inherits `ClassHelpers.SimpleCloseContext`, or a method that calls a
+  function inside a plain `try` block, such as `run_test(name, func, **kwargs)`.
 - A helper does only what its name says. A question-like helper, such as `_need_sudo()`,
   `_is_*()`, or `_has_*()`, returns a bool and reports a "no" answer as `False`, not as an error.
   Put the code that raises an error for a failed precondition in a `_check_*()` helper, such as
@@ -283,6 +295,9 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   bullets. Put implementation details that do not concern the caller, such as temporary names
   and the order of steps, in code comments. Use `Examples:` for concrete cases, especially when
   the effect is hard to picture from the description.
+- Keep an example that sets the context in the description, possibly as part of a sentence, not
+  in `Examples:`. For example, `ssh {self.get_ssh_opts()} {self.hostname}` shows what
+  `get_ssh_opts()` returns.
 - Keep `Notes:` to at most 3 bullets with the most important details. Move the rest to code
   comments next to the code they explain.
 - Give the idea and representative examples, not exhaustive lists, in module, class, and function
@@ -367,6 +382,14 @@ Naming conventions:
 - Import typing utilities under `TYPE_CHECKING`. Use `import typing` and
   `if typing.TYPE_CHECKING:`.
 - Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
+- Write `else:` with a nested `if typing.TYPE_CHECKING:`, not `elif typing.TYPE_CHECKING:`, even
+  if a linter suggests `elif`. Ruff (TC004) treats only `if typing.TYPE_CHECKING:` as a guard.
+- Narrow a `str` to a `Literal` type with a question-named `TypeGuard` helper, such as
+  `_is_*_key()`, not with a cast or a lookup loop. Casts that only narrow break across mypy
+  versions. When the code also needs the values at runtime, define the `Literal` outside
+  `TYPE_CHECKING` and build the tuple with `typing.get_args()`.
+- A bool argument that changes the return type is fine. Type it with `typing.overload` signatures
+  keyed by `Literal[True]` and `Literal[False]`, do not split it into separate methods.
 - Do not quote types, as in `cast("Foo", obj)` or `pman: "ProcessManagerType"`. Add
   `from __future__ import annotations` and import the type under `TYPE_CHECKING` instead. Quote a
   type only when there is no other way.
@@ -405,6 +428,8 @@ wult.
   error class. Check `err.attrs` for the data instead of catching a class that carries it.
 - Pass error data as keyword arguments, for example `ErrorIO(msg, path=path, cpu=cpu)`. The rule
   to pass required parameters positionally does not apply to error data.
+- Add error attributes or `extra` items only when some code reads them, such as a tool that prints
+  a hint from `extra["key"]`. A new attribute needs a reader in the same change.
 - Add context to an error message using `raise err.wrap(msg) from err`. The new message is `msg`,
   a colon, a newline, and the original message indented by 2 spaces. Do not build
   `f"{msg}:\n{err.indent(2)}"` by hand. Build the message by hand only when text follows the
