@@ -32,3 +32,6 @@ applyTo: "**"
 - Use established project terminology. Do not invent new terms unless needed for clarity.
 - When explaining slowness or flakiness, do not mention CI. Describe the condition, for example
   "the SSH handshake may take over 1 second".
+- In a CHANGELOG, describe the change itself, not the projects that need it. Write "Add the 'su'
+  argument to 'mkdir()'", not "Needed for the tdx-devel project". Name another project only when
+  it is a dependency, for example "Require stats-collect 1.0.77 or newer".
