@@ -97,6 +97,15 @@ applyTo: "**"
 
 ## Memory
 
-- Keep the work plan in the agent memory, never in the repository.
+- Memory is for knowledge that helps future sessions on other tasks: user preferences, project
+  conventions, and non-obvious behavior of code, tools, or infrastructure. Before saving a note,
+  check that a new session working on a different task would need it.
+- Do not save task state: progress, findings of one debugging session, run results, commit lists,
+  or decisions that only matter until the task is done. Keep them in the session memory, and keep
+  open work items in the project TODO. Never keep either in the repository.
+- Do not save what the code, git history, or instruction files already say. Put a fact about one
+  place in the code into a code comment there instead.
+- Write a note as a fact or rule that holds now, without dates, history, host names, or "the user
+  said". When a task ends, delete its notes or reduce them to the lasting rule.
 - When the user gives a new rule, record it in the memory right away. If the rule applies beyond
   the current task, also propose adding it to these instructions.
