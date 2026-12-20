@@ -102,6 +102,10 @@ paths:
 - Before calling the standard library directly, check whether `pepclibs.helperlibs` already wraps
   the call, for example `Trivial.get_pid()` for `os.getpid()`, and use the wrapper. The wrappers
   turn exceptions into `Error`. This applies to code you move or copy, too.
+- Do not let library code cause an interactive prompt, because a caller such as a script could
+  block on a prompt it never asked for. Run tools that may ask questions with their
+  non-interactive options, for example `sudo -n` instead of `sudo`, so that they fail instead of
+  prompting. Code that talks to the user, such as a command-line tool, may prompt.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
