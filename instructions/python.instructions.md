@@ -59,9 +59,6 @@ paths:
   one-name-per-line imports when a line exceeds 100 characters.
 - Do not import names with a leading underscore from other modules. Make a name public if other
   modules use it. Importing private modules, such as `_SysfsIO`, is fine.
-- In pepclibs, modules in `pepclibs.helperlibs` must not import from other pepclibs packages.
-  Their docstrings and comments must not refer to pepc either, because the helper libraries may
-  move out of pepc. Name the module or the concept instead, such as "in process manager terms".
 
 ## Naming
 
@@ -87,13 +84,6 @@ paths:
 - Use `frozenset()` or `tuple()` for module constants, not `set()` or `list()`. For dictionary
   constants, wrap the literal in `MappingProxyType()`. Prefer immutable collections elsewhere
   too, unless the code mutates them.
-- In pepclibs, use `_sysfs_io` methods for file I/O.
-- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
-  that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
-  example a `\d+` regex group.
-- Before calling the standard library directly, check whether `pepclibs.helperlibs` already wraps
-  the call, for example `Trivial.get_pid()` for `os.getpid()`, and use the wrapper. The wrappers
-  turn exceptions into `Error`. This applies to code you move or copy, too.
 - Do not let library code cause an interactive prompt, because a caller such as a script could
   block on a prompt it never asked for. Run tools that may ask questions with their
   non-interactive options, for example `sudo -n` instead of `sudo`, so that they fail instead of
@@ -112,9 +102,6 @@ paths:
   shared logic to a protected base class helper.
 - Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
   strings clearer.
-- Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
-  symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
-  `Path.resolve()` raises `RuntimeError` on a symlink loop.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
 
@@ -122,16 +109,14 @@ paths:
 
 - Use `close()` for resource cleanup, not `__del__()`. Use `__del__()` only with a specific,
   well-justified reason because its timing is non-deterministic and it silently swallows exceptions.
-- Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
-  `__enter__()` and `__exit__()` manually.
 - For every class, decide whether it supports `with`, and prefer that it does. A class that holds
-  objects, such as a process manager or a connection, inherits `ClassHelpers.SimpleCloseContext`
-  and releases them in `close()`. Prefer such a class over module functions that pass state between
-  calls in dictionaries.
+  objects, such as a process manager or a connection, is a context manager and releases them in
+  `close()`. Prefer such a class over module functions that pass state between calls in
+  dictionaries.
 - Do not write generator context managers (`@contextlib.contextmanager` with `try` around
   `yield`). The `try` wraps the `with` body of the caller, so neither side shows the code that
-  runs. Use a class that inherits `ClassHelpers.SimpleCloseContext`, or a method that calls a
-  function inside a plain `try` block, such as `run_test(name, func, **kwargs)`.
+  runs. Use a context manager class, or a method that calls a function inside a plain `try`
+  block, such as `run_test(name, func, **kwargs)`.
 
 ### Iterators and Generators
 
@@ -235,9 +220,9 @@ even if this makes the change larger, and say so in the summary of the change.
   handles the error in its `except`. Do not convert the iterator into a collection for this.
 - Prefix errors for impossible states with `BUG:`.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
-  pepc errors, see "pepc Errors".
+  pepc errors, see the pepc instructions.
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
-  For pepc errors, see "pepc Errors".
+  For pepc errors, see the pepc instructions.
 - Align a continued `assert` message with the condition, which is 7 columns past the indentation
   level, the length of `assert `. If the message starts on the `assert` line, align its
   continuation lines with the opening quote instead.
@@ -298,9 +283,8 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   docstrings. A list of all features, commands, or options goes out of date after small changes.
   List everything only when completeness is part of the contract, as in `Args:` or the public API
   overviews.
-- List only `Error` subclasses in `Raises:`, never `Error` itself. Describe the error
-  declaratively, not as an "if" clause, for example, `ErrorNotFound: The file does not exist.`,
-  not `ErrorNotFound: If the file does not exist.`
+- Describe errors in `Raises:` declaratively, not as an "if" clause, for example,
+  `ErrorNotFound: The file does not exist.`, not `ErrorNotFound: If the file does not exist.`
 - Align continuation text in docstring sections two columns after the colon.
 - A docstring documents only its own function, class, or attribute. Do not mention the following.
 
@@ -416,69 +400,3 @@ Naming conventions:
   helpers at the top and public test functions at the bottom.
 - Use `pytest.skip("reason")` when a platform or topology condition is not met. Never use a bare
   `return` as a silent skip.
-
-## pepc Errors
-
-These rules apply to code that uses the pepc `Exceptions` module, such as pepc, stats-collect, and
-wult.
-
-- Error classes describe the kind of failure, such as `ErrorIO` or `ErrorPermissionDenied`. Put
-  data about the failure, such as a path or a CPU number, in the error attributes, not in a new
-  error class. Check `err.attrs` for the data instead of catching a class that carries it.
-- Pass error data as keyword arguments, for example `ErrorIO(msg, path=path, cpu=cpu)`. The rule
-  to pass required parameters positionally does not apply to error data.
-- Add error attributes or `extra` items only when some code reads them, such as a tool that prints
-  a hint from `extra["key"]`. A new attribute needs a reader in the same change.
-- Add context to an error message using `raise err.wrap(msg) from err`. The new message is `msg`,
-  a colon, a newline, and the original message indented by 2 spaces. Do not build
-  `f"{msg}:\n{err.indent(2)}"` by hand. Build the message by hand only when text follows the
-  original message, or when `msg` ends with a full sentence.
-- Replace the message of an error using `raise err.copy(msg) from err`, not `type(err)(msg)`.
-- `wrap()` and `copy()` keep the type, the attributes, and the `extra` items, and do not call the
-  constructor. Both accept new attributes and `extra` items, for example
-  `raise err.copy(cpu=cpu) from err` adds data without changing the message.
-- Put data that `ErrorAttrsTypedDict` does not define in `extra`, for example
-  `Error(msg, extra={"key": keypath})`. Do not add project-specific keys to
-  `ErrorAttrsTypedDict`.
-- When raising a different error class for an existing error, use `err.wrap_as(cls, msg)` or
-  `err.copy_as(cls, msg)`, for example `raise err.wrap_as(ErrorNotSupported, msg) from err`.
-  They keep the attributes and the `extra` items. Creating a new error object drops them.
-
-### Tracebacks
-
-A traceback is for developers. Users see it only for bugs, or when they ask for debug output.
-
-- Treat an `Error` as an expected failure. Report it with its message only. Print its traceback
-  only in debug mode (`-d`), with `_LOG.debug_print_stacktrace()`.
-- In `main()`, catch `KeyboardInterrupt` and `Error` only. Do not catch unexpected exceptions,
-  such as a `KeyError` or `TypeError` caused by a bug. Python prints their full traceback.
-- Return 130 (128 + SIGINT) on `KeyboardInterrupt` and 1 on `Error`.
-- Configure the logger in `main()`, not at module level. `configure()` reads `sys.argv`, so
-  configuring it on import changes logging for every program that imports the module.
-- Do not force a traceback for an expected error outside debug mode, for example with
-  `error_out(err, print_tb=True)`.
-- To report API misuse that the code tolerates, log a warning and print the stack at warning
-  level with `_LOG.print_stacktrace(level=Logging.WARNING)`.
-
-```python
-def main() -> int:
-    """
-    Run the 'foo' tool.
-
-    Returns:
-        The program exit code.
-    """
-
-    try:
-        _LOG.configure(prefix=_OWN_NAME)
-        _do_main()
-    except KeyboardInterrupt:
-        _LOG.info("\nInterrupted, exiting")
-        return 130
-    except Error as err:
-        _LOG.debug_print_stacktrace()
-        _LOG.error(str(err))
-        return 1
-
-    return 0
-```

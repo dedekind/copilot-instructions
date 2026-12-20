@@ -1,0 +1,95 @@
+---
+description: "Use when editing Python code that uses pepclibs, such as pepc, stats-collect, and wult. Covers helper libraries, errors, and tracebacks."
+applyTo: "**/*.py"
+paths:
+  - "**/*.py"
+---
+
+# pepc Libraries
+
+These rules apply to code that uses pepclibs, such as pepc, stats-collect, and wult. They add to
+the Python rules.
+
+## Helper Libraries
+
+- Modules in `pepclibs.helperlibs` must not import from other pepclibs packages. Their docstrings
+  and comments must not refer to pepc either, because the helper libraries may move out of pepc.
+  Name the module or the concept instead, such as "in process manager terms".
+- In pepclibs, use `_sysfs_io` methods for file I/O.
+- Before calling the standard library directly, check whether `pepclibs.helperlibs` already wraps
+  the call, for example `Trivial.get_pid()` for `os.getpid()`, and use the wrapper. The wrappers
+  turn exceptions into `Error`. This applies to code you move or copy, too.
+- Use `Trivial.str_to_int()` or `Trivial.str_to_num()` instead of `int()` or `float()` for strings
+  that may not be numbers. Plain `int()` is fine when the string cannot be anything else, for
+  example a `\d+` regex group.
+- Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
+  symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
+  `Path.resolve()` raises `RuntimeError` on a symlink loop.
+- Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
+  `__enter__()` and `__exit__()` manually.
+
+## Errors
+
+These rules cover the pepc `Exceptions` module.
+
+- Error classes describe the kind of failure, such as `ErrorIO` or `ErrorPermissionDenied`. Put
+  data about the failure, such as a path or a CPU number, in the error attributes, not in a new
+  error class. Check `err.attrs` for the data instead of catching a class that carries it.
+- Pass error data as keyword arguments, for example `ErrorIO(msg, path=path, cpu=cpu)`. The rule
+  to pass required parameters positionally does not apply to error data.
+- Add error attributes or `extra` items only when some code reads them, such as a tool that prints
+  a hint from `extra["key"]`. A new attribute needs a reader in the same change.
+- Add context to an error message using `raise err.wrap(msg) from err`. The new message is `msg`,
+  a colon, a newline, and the original message indented by 2 spaces. Do not build
+  `f"{msg}:\n{err.indent(2)}"` by hand. Build the message by hand only when text follows the
+  original message, or when `msg` ends with a full sentence.
+- Replace the message of an error using `raise err.copy(msg) from err`, not `type(err)(msg)`.
+- `wrap()` and `copy()` keep the type, the attributes, and the `extra` items, and do not call the
+  constructor. Both accept new attributes and `extra` items, for example
+  `raise err.copy(cpu=cpu) from err` adds data without changing the message.
+- Put data that `ErrorAttrsTypedDict` does not define in `extra`, for example
+  `Error(msg, extra={"key": keypath})`. Do not add project-specific keys to
+  `ErrorAttrsTypedDict`.
+- When raising a different error class for an existing error, use `err.wrap_as(cls, msg)` or
+  `err.copy_as(cls, msg)`, for example `raise err.wrap_as(ErrorNotSupported, msg) from err`.
+  They keep the attributes and the `extra` items. Creating a new error object drops them.
+- List only `Error` subclasses in `Raises:`, never `Error` itself.
+
+### Tracebacks
+
+A traceback is for developers. Users see it only for bugs, or when they ask for debug output.
+
+- Treat an `Error` as an expected failure. Report it with its message only. Print its traceback
+  only in debug mode (`-d`), with `_LOG.debug_print_stacktrace()`.
+- In `main()`, catch `KeyboardInterrupt` and `Error` only. Do not catch unexpected exceptions,
+  such as a `KeyError` or `TypeError` caused by a bug. Python prints their full traceback.
+- Return 130 (128 + SIGINT) on `KeyboardInterrupt` and 1 on `Error`.
+- Configure the logger in `main()`, not at module level. `configure()` reads `sys.argv`, so
+  configuring it on import changes logging for every program that imports the module.
+- Do not force a traceback for an expected error outside debug mode, for example with
+  `error_out(err, print_tb=True)`.
+- To report API misuse that the code tolerates, log a warning and print the stack at warning
+  level with `_LOG.print_stacktrace(level=Logging.WARNING)`.
+
+```python
+def main() -> int:
+    """
+    Run the 'foo' tool.
+
+    Returns:
+        The program exit code.
+    """
+
+    try:
+        _LOG.configure(prefix=_OWN_NAME)
+        _do_main()
+    except KeyboardInterrupt:
+        _LOG.info("\nInterrupted, exiting")
+        return 130
+    except Error as err:
+        _LOG.debug_print_stacktrace()
+        _LOG.error(str(err))
+        return 1
+
+    return 0
+```
