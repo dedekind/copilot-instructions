@@ -145,12 +145,14 @@ paths:
 - Use `Trivial.realpath()` instead of `Path.resolve()` to resolve a path that may contain
   symlinks from outside the program, such as device nodes or user input. Before Python 3.13,
   `Path.resolve()` raises `RuntimeError` on a symlink loop.
-- Avoid `next()` on generators. For one value, use a `for` loop with `return` and a trailing
-  `raise`. For a default on an empty iterator, use `for`/`break`/`else`. If `next()` is unavoidable,
-  pass a default or handle `StopIteration` explicitly.
+- Avoid `next()` on generators and other iterators that compute values. For one value, use a `for`
+  loop with `return` and a trailing `raise`. For a default on an empty iterator, use
+  `for`/`break`/`else`. If `next()` is unavoidable, pass a default or handle `StopIteration`
+  explicitly.
 - To get the first element of a collection, such as the first key of a dictionary, use
   `next(iter(collection))`, which is O(1). Do not use `list(collection)[0]`, which copies the whole
-  collection. Inside a generator, pass a default, for example `next(iter(collection), None)`.
+  collection. Inside a generator, pass a default, for example `next(iter(collection), None)`,
+  because a `StopIteration` raised inside a generator turns into a `RuntimeError`.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
 - Keep `__init__.py` files empty, without code or a docstring. Put the code in a regular module of
@@ -276,8 +278,8 @@ def read_features(self,
 ## Docstrings
 
 Use Google style and imperative voice, for example, `"""Return ..."""` rather than
-`"""This method returns ..."""`. Use this order: summary, blank line, `Args:`, `Returns:` or
-`Yields:`, `Raises:`, `Notes:`, and `Examples:`.
+`"""This method returns ..."""`. Use this order: summary, blank line, `Args:` or `Attributes:`,
+`Returns:` or `Yields:`, `Raises:`, `Notes:`, and `Examples:`.
 
 - Put one-line docstrings on one line. Put opening and closing quotes for multi-line docstrings on
   their own lines, with a blank line before the function body.
@@ -379,9 +381,11 @@ Naming conventions:
 
 ## Type Annotations
 
-- Import typing utilities under `TYPE_CHECKING`. Use `import typing` and
-  `if typing.TYPE_CHECKING:`.
-- Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
+- Import the `typing` module with `import typing`. Import names from it, such as `Final`,
+  `Sequence`, and `cast`, under `if typing.TYPE_CHECKING:`, together with other names that only
+  annotations use.
+- Guard `cast()` calls with `if typing.TYPE_CHECKING:` too, because `cast` is not imported at
+  run time.
 - Write `else:` with a nested `if typing.TYPE_CHECKING:`, not `elif typing.TYPE_CHECKING:`, even
   if a linter suggests `elif`. Ruff (TC004) treats only `if typing.TYPE_CHECKING:` as a guard.
 - Narrow a `str` to a `Literal` type with a question-named `TypeGuard` helper, such as
