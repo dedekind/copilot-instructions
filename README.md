@@ -2,6 +2,16 @@
 
 Copilot instructions shared between projects such as `pepc`, `wult`, and `stats-collect`.
 
+## Instructions Files
+
+| File                          | Loaded for         | Covers                                             |
+|-------------------------------|--------------------|----------------------------------------------------|
+| `ai-workflow.instructions.md` | All work           | Patch flow, commit messages, autonomy, and memory  |
+| `writing.instructions.md`     | All work           | Punctuation and wording of all text                |
+| `markdown.instructions.md`    | Markdown files     | Markdown formatting, Notes, and links              |
+| `python.instructions.md`      | Python files       | Python style, docstrings, typing, and tests        |
+| `pepc.instructions.md`        | Python files       | pepclibs helpers, errors, and tracebacks           |
+
 ## Usage
 
 Clone this repository and configure your AI tool to load the files from the `instructions`
