@@ -367,6 +367,9 @@ Naming conventions:
 - Import typing utilities under `TYPE_CHECKING`. Use `import typing` and
   `if typing.TYPE_CHECKING:`.
 - Guard `cast()` calls with `if typing.TYPE_CHECKING:` as well.
+- Do not quote types, as in `cast("Foo", obj)` or `pman: "ProcessManagerType"`. Add
+  `from __future__ import annotations` and import the type under `TYPE_CHECKING` instead. Quote a
+  type only when there is no other way.
 - Use the least restrictive collection type: `Iterable[T]` for one pass, `Sequence[T]` when
   indexing or iterating multiple times, and `list[T]` only when mutation is required.
 - Omit the return annotation when a function or method returns `None`, unless it contains a bare
