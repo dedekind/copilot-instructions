@@ -317,7 +317,7 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - List public symbols in the module docstring, after the module description. Use the sections
   "Public classes overview.", "Public functions overview.", "Public types overview.", and
   "Public constants overview.", in this order, and skip empty sections. Follow each section
-  heading with a blank line and 4-space indented `- 'name' - description` lines. Quote
+  heading with a blank line and 4-space indented `- 'name': Description.` lines. Quote
   functions as `'name()'`.
 - Put typed dicts and type aliases in "Public types overview.".
 - List every symbol on its own line. Use sub-bullets for closely related symbols, such as the
@@ -330,8 +330,8 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   '<module>.<Class>' docstring for public methods overview." If the subclass adds methods,
   continue with "In addition to the base class methods, provide the following public methods."
   and list them.
-- Keep each description to one short phrase, starting in lowercase with a verb, such as
-  "return ...", "set ...", or "check ...". Describe a class with its class docstring summary.
+- Keep each description to one short sentence, starting with a verb, such as "Return ...",
+  "Set ...", or "Check ...". Describe a class with its class docstring summary.
 - When adding or documenting a public symbol, check that it belongs in its module. Search for its
   users, including in other projects that use the library. Move or make protected any symbol that
   only one other module uses, that is a helper used only by subclasses, or that does not match
@@ -361,7 +361,7 @@ Live migrate a TDX guest.
 
 Public functions overview.
 
-    - 'migrate()' - live migrate a TDX guest.
+    - 'migrate()': Live migrate a TDX guest.
 
 Terminology:
     - Migration capability: A QEMU migration feature that is on or off, such as 'auto-converge'.
