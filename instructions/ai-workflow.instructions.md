@@ -24,13 +24,14 @@ applyTo: "**"
   message again when the AI review or the user changes the patch, or when the message changes.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
   separate worktree or temporary directory. Never stash or check out in the user working tree.
-- Every patch gets an independent AI review before the commit, no exceptions: a fresh agent, not a
-  fork, gets the diff, the goal, and the instruction files, without your conclusions, and looks for
-  bugs, broken rules, and missing tests. Review again after any change to the diff, except a fix
-  that only changes formatting because the AI review asked for it, such as rewrapping, blank lines,
-  or line breaks in a call, without changing any word or token. Such a fix needs only the checks
-  rerun. Report the findings and what you fixed or rejected and why. Only the order depends on the
-  patch size.
+- Every patch that changes code gets an independent AI review before the commit, no exceptions: a
+  fresh agent, not a fork, gets the diff, the goal, and the instruction files, without your
+  conclusions, and looks for bugs, broken rules, and missing tests. Patches that change only
+  documentation files, such as Markdown, skip the review. Review again after any change to the
+  diff, except a fix that only changes formatting because the AI review asked for it, such as
+  rewrapping, blank lines, or line breaks in a call, without changing any word or token. Such a
+  fix needs only the checks rerun. Report the findings and what you fixed or rejected and why. Only
+  the order depends on the patch size.
 
   - Small patches (wording, renames, style, version bumps): Review first, then show the user.
   - Bigger patches (fixes, improvements, new behavior, test logic): Show the user the patch and a
