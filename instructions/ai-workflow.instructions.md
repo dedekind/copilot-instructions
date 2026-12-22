@@ -24,6 +24,9 @@ applyTo: "**"
   message again when the AI review or the user changes the patch, or when the message changes.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
   separate worktree or temporary directory. Never stash or check out in the user working tree.
+- Before coding a fix, check that the bug is reachable with real inputs, and list the wrong fixes
+  that the test must reject. Run them as the mutation check. An unreachable bug makes the patch a
+  hardening, so ask whether the user wants it.
 - Every patch that changes code gets an independent AI review before the commit, no exceptions: a
   fresh agent, not a fork, gets the diff, the goal, and the instruction files, without your
   conclusions, and looks for bugs, broken rules, and missing tests. Patches that change only
