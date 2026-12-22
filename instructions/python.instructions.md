@@ -240,7 +240,7 @@ even if this makes the change larger, and say so in the summary of the change.
 - When deliberately changing the error type, raise the target type and document it in `Raises:`.
   For pepc errors, see the pepc instructions.
 - Align a continued `assert` message with the condition, which is 7 columns past the indentation
-  level, the length of `assert `. If the message starts on the `assert` line, align its
+  level, the length of `assert` and a space. If the message starts on the `assert` line, align its
   continuation lines with the opening quote instead.
 
   ```python
@@ -327,7 +327,7 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   8-space indented items. Use a flat list if there is only one group. Keep the methods in
   source order within a group.
 - In a subclass, refer to the base class instead of repeating its methods: "Refer to
-  '<module>.<Class>' docstring for public methods overview." If the subclass adds methods,
+  `'<module>.<Class>'` docstring for public methods overview." If the subclass adds methods,
   continue with "In addition to the base class methods, provide the following public methods."
   and list them.
 - Keep each description to one short sentence, starting with a verb, such as "Return ...",
@@ -349,7 +349,7 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   as `'dproc'` for a detached process. Do not add one for a name that the type or the context
   already explains.
 - Follow each section heading without a blank line, with 4-space indented `- 'name': Description`
-  lines. Align continuation lines with the text after `- `.
+  lines. Align continuation lines with the text after the dash.
 - Reuse the names of the libraries the code uses. If pepc names a detached process `'dproc'`, do
   not name it differently. Say in the convention where the name comes from.
 - Document a convention once, in the module that defines or creates the objects. Do not repeat it
