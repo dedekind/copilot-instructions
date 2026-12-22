@@ -243,6 +243,15 @@ even if this makes the change larger, and say so in the summary of the change.
   created or later, during iteration, in the `for` loop. To handle both without wrapping the loop
   body, write a small generator that runs `yield from` on the iterator inside a `try` block and
   handles the error in its `except`. Do not convert the iterator into a collection for this.
+- Catch `Exception`, not `BaseException` or a bare `except:`, in a handler that does not re-raise,
+  and pass `Exception` or narrower types to `contextlib.suppress()`. `BaseException` also catches
+  `KeyboardInterrupt`, `SystemExit`, `GeneratorExit`, and `asyncio.CancelledError`, so such a
+  handler turns Ctrl-C into an error and exit code 1 instead of 130, or keeps running after the
+  user asked to stop.
+- Catch `BaseException` only for cleanup on failure that re-raises, for example closing what the
+  `try` block opened. Use `finally` for cleanup that runs on every exit. A handler that cleans up
+  on every exception but converts only errors runs the cleanup, then re-raises with
+  `if not isinstance(err, Exception): raise`.
 - Prefix errors for impossible states with `BUG:`.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
   pepc errors, see the pepc instructions.
