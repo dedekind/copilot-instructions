@@ -78,6 +78,11 @@ applyTo: "**"
 
 - When the user asks a question, answer it and stop. Do not edit files until asked.
 - Ask before design choices.
+- Before changing code on a user suggestion, including ideas offered as options, check it against
+  the code, the conventions, and earlier decisions. If it looks wrong or a better way exists, say
+  so with evidence and propose the alternative, preferably before the edit. Do not implement first
+  and then agree that it was bad. Apply this only to code change suggestions, keep the check cheap
+  (a grep or a read of the touched code), and make the change when the user still wants it.
 - Verify a claim before reporting it as a fact: reproduce the bug, run the code, read the real
   output.
 - Keep answers short. Lead with what the user needs to decide.
