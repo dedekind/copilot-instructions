@@ -27,6 +27,11 @@ the Python rules.
   `Path.resolve()` raises `RuntimeError` on a symlink loop.
 - Inherit context managers from `ClassHelpers.SimpleCloseContext` instead of defining
   `__enter__()` and `__exit__()` manually.
+- Run every external tool whose output the code parses or matches in the C locale: pass
+  `env={"LC_ALL": "C"}` to the process manager `run()` or `run_verify()`, merged with any other
+  variables the call sets. Otherwise the user locale can translate the tool messages and change
+  its number and date formats, which breaks the parsing. This also applies to tools that are not
+  translated today.
 
 ## Errors
 
