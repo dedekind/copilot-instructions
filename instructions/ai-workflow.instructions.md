@@ -109,7 +109,8 @@ applyTo: "**"
   stays, tell the user the exact change needed, and hold the dependent patch.
 - Put temporary scripts and their output in `/tmp`, never in the repository or the home directory.
   Other agents share `/tmp`, so create a private directory first, such as
-  `mktemp -d /tmp/<task>-XXXX`, and keep diffs, commit messages, and scripts there.
+  `mktemp -d /tmp/<task>-XXXX`, and keep diffs, commit messages, and scripts there. Run tools
+  whose output a temporary script parses with `LC_ALL=C`.
 - Never push, force, reset, or delete branches without asking.
 
 ## Memory
