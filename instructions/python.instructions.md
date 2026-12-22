@@ -216,6 +216,15 @@ even if this makes the change larger, and say so in the summary of the change.
   continuation lines aligned with the first character after the opening quotes. `argparse`
   collapses the whitespace.
 
+## Command Line Help
+
+- Write the `help` of an `argparse` subcommand as one line saying what the command does. Write the
+  parser `description` as a short overview: what the command does, where its data comes from when
+  that matters, and hard requirements such as root. Do not list everything the command prints or
+  what each option does, because users read the options in the same help output. Explain only
+  option interactions that the option help cannot show. When a change adds output or options,
+  update the description only if the overview becomes wrong.
+
 ## Error Handling and Assertions
 
 - A function succeeds only if it did everything its contract says. The contract is the docstring
