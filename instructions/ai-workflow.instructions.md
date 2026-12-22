@@ -118,6 +118,12 @@ applyTo: "**"
   open work items in the project TODO. Never keep either in the repository.
 - Do not save what the code, git history, or instruction files already say. Put a fact about one
   place in the code into a code comment there instead.
+- Save what the reader cannot discover quickly, such as rules, workarounds, and pointers on where
+  to look. Do not save examples that only illustrate a rule, or results the reader can get in
+  seconds.
+- Specifics decay: paths, versions, counts, and timings go stale. Save a specific only when the
+  reader cannot find it otherwise, and make sure it lasts. Never point to a location that gets
+  cleaned up, such as a file or tool under `/tmp`. Describe how to get the thing instead.
 - Write a note as a fact or rule that holds now, without dates, history, host names, or "the user
   said". When a task ends, delete its notes or reduce them to the lasting rule.
 - When the user gives a new rule, record it in the memory right away. If the rule applies beyond
