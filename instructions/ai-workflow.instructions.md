@@ -65,8 +65,8 @@ applyTo: "**"
 
 ## Commit Messages
 
-- Write a short subject, well under 72 characters, in the project prefix style, such as "EPB, EPP:"
-  or "<Module>:".
+- Write a short subject, well under 72 characters, in the project prefix style, such as `EPB, EPP:`
+  or `<Module>:`.
 - Write a dense body wrapped at 72 characters, without filler and without restating the diff. A
   simple patch gets one paragraph of 2-4 lines. A complex patch gets background, problem, and
   solution, a paragraph each. Add an example to the problem, such as a reproducer or a bad input,
