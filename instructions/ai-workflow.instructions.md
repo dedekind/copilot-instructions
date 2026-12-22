@@ -20,6 +20,8 @@ applyTo: "**"
 - Before showing a patch, run the checks: linters, type checkers, and the tests that cover the
   change. Say in the patch summary which tests ran. Rerun all checkers after every change made
   because of a review, however small, and rerun the line-length check right before committing.
+  While iterating, run only the tests that cover the change and the linters on the changed files.
+  Start slow checks in parallel with the others.
 - Show every patch together with its proposed commit message, whatever its size. Show the updated
   message again when the AI review or the user changes the patch, or when the message changes.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
