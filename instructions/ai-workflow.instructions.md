@@ -45,8 +45,10 @@ applyTo: "**"
   - If the user says "commit" before the review ran, run it first, and commit only if it is clean.
     Otherwise report the findings.
 
-- Keep only one patch at a time in the working tree, unstaged. Keep later patches as patch files
-  outside the repository.
+- Keep only one patch at a time in the working tree, unstaged. Keep later independent patches as
+  patch files outside the repository. Keep later patches that depend on each other as commits in a
+  detached `git worktree` under the private `/tmp` directory, and bring each one into the working
+  tree unstaged when its turn comes. Remove the worktree with `git worktree remove` when done.
 - Commit only when the user says "commit". Approving a plan, "ok" to an edit, "apply on top", or "go
   on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "Go
   ahead" while a reviewed patch waits is ambiguous, so ask. "Commit, next" means commit, then
