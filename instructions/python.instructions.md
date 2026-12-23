@@ -227,6 +227,11 @@ even if this makes the change larger, and say so in the summary of the change.
   what each option does, because users read the options in the same help output. Explain only
   option interactions that the option help cannot show. When a change adds output or options,
   update the description only if the overview becomes wrong.
+- Write an option help text as the shortest plain sentence saying what the option does. The help
+  text is a reminder, not documentation. Leave out what an error message or the output tells the
+  user when it matters, such as required roles, refused values, limits, and other corner cases. Keep
+  a hint only when neither an error nor the output reveals it, for example "an empty string removes
+  the description".
 
 ## Error Handling and Assertions
 
