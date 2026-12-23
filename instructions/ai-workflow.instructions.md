@@ -114,6 +114,9 @@ applyTo: "**"
   Other agents share `/tmp`, so create a private directory first, such as
   `mktemp -d /tmp/<task>-XXXX`, and keep diffs, commit messages, and scripts there. Run tools
   whose output a temporary script parses with `LC_ALL=C`.
+- Delete your own scratch directories in `/tmp` once they are no longer needed, for example when
+  the patch is committed or dropped. Keep what later work still uses, such as dumps that a TODO
+  item refers to, and say so. Delete only directories you created, never those of other agents.
 - Never push, force, reset, or delete branches without asking.
 
 ## Memory
