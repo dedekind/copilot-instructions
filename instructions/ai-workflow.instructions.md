@@ -100,9 +100,12 @@ applyTo: "**"
 
 - Run read-only and test commands without asking.
 - Work only in the current project. Reading other projects is fine, but never modify them, not even
-  one line, unless the user asks for that specific change. Otherwise write a self-contained task for
-  an agent focused on that project: the problem, the proposed change or API, and how the current
-  project uses it.
+  one line, unless the user asks for that specific change. Otherwise write a self-contained task
+  that the user pastes into an agent session in that project, and do not spawn a subagent for it.
+  Include the problem, the proposed change or API, how the current project uses it, the commit of
+  the other checkout that the task was written against, and the open questions. Tell the agent to
+  leave changes unstaged and not to commit. Put the task in the reply as one fenced block, with a
+  longer fence if the task contains code blocks, and save a copy in the private `/tmp` directory.
 - Before adding a helper, check whether the project that owns the functionality, such as a shared
   library, has it or should have it. Do not work around limits of another project locally with
   wrappers, copies, casts, or type widenings. Keep the local code honest even if a checker error
