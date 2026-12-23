@@ -28,6 +28,9 @@ paths:
   measurements in the commit message and name the host.
 - Make each comment self-contained. Do not write "under the same conditions as above", list the
   conditions.
+- When a comment grows beyond 4 lines, check whether it holds separate ideas, such as a problem and
+  its solution. If it does, split it into paragraphs separated by an empty `#` line, and state the
+  problem first. A long comment with one idea stays one paragraph.
 - Describe a data structure or a regular expression with an example, not with prose. The example
   shows what the code cannot: the shape of the data or an input that matches. For a dictionary or
   another collection, show one typical entry with real keys and values, and use a placeholder such
