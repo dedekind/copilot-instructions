@@ -252,6 +252,20 @@ even if this makes the change larger, and say so in the summary of the change.
   `try` block opened. Use `finally` for cleanup that runs on every exit. A handler that cleans up
   on every exception but converts only errors runs the cleanup, then re-raises with
   `if not isinstance(err, Exception): raise`.
+
+  ```python
+  chan = transport.open_session()
+  try:
+      chan.invoke_subsystem("sftp")
+  except BaseException as err:
+      # Close the channel on every failure, Ctrl-C included.
+      with contextlib.suppress(Exception):
+          chan.close()
+      if not isinstance(err, Exception):
+          raise
+      raise Error(f"Failed to start the SFTP subsystem:\n{err}") from err
+  ```
+
 - Prefix errors for impossible states with `BUG:`.
 - When re-raising the same semantic error, preserve its type. Use `type(err)(...)`, except for
   pepc errors, see the pepc instructions.
