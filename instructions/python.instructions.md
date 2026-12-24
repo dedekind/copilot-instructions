@@ -349,9 +349,9 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Keep `Notes:` to at most 3 bullets with the most important details. Move the rest to code
   comments next to the code they explain.
 - Give the idea and representative examples, not exhaustive lists, in module, class, and function
-  docstrings. A list of all features, commands, or options goes out of date after small changes.
-  List everything only when completeness is part of the contract, as in `Args:` or the public API
-  overviews.
+  docstrings, including summaries and `Raises:` entries. A list of all features, commands, options,
+  or error conditions goes out of date after small changes. List everything only when completeness
+  is part of the contract, as in `Args:` or the public API overviews.
 - Describe errors in `Raises:` declaratively, not as an "if" clause, for example,
   `ErrorNotFound: The file does not exist.`, not `ErrorNotFound: If the file does not exist.`
 - Align continuation text in docstring sections two columns after the colon.
