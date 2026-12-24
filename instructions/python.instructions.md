@@ -84,6 +84,25 @@ paths:
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
 - Name file object variables `fobj`.
 
+## Naming and Behavior
+
+- A function, option, command, or configuration key does one thing, and exactly what its name
+  says. Do not add a second effect for convenience, such as an option `--untagged` that also
+  changes the PVID. Give the extra effect its own name. Raising an error, for example when
+  validating the input or when a step fails, is part of the same job.
+- If the name does not cover everything the code does, rename or split it. A docstring caveat for
+  an extra effect does not fix the name.
+- The leading verb limits what a function may do. `get_*` only reads and returns data. `format_*`
+  returns text and does no lookups. `set_*`, `add_*`, and `remove_*` change state.
+- A `format_*` function always returns the formatted text. The caller decides whether there is
+  anything to format. Do not return `""` or `None` for "nothing to report".
+- A question-like helper, such as `_need_sudo()`, `_is_*()`, or `_has_*()`, returns a bool and
+  reports a "no" answer as `False`, not as an error. Put the code that raises an error for a
+  failed precondition in a `_check_*()` helper, such as `_check_sudo()`. A caller that needs both
+  calls `_check_sudo()`, then branches on `_need_sudo()`. When merging helpers to save a call,
+  check that the merged name still describes everything the function does. If it does not, keep
+  two helpers.
+
 ## Code Organization
 
 - Define a function or method above the functions and methods that call it, callee above caller.
@@ -109,12 +128,6 @@ paths:
   prompting. Code that talks to the user, such as a command-line tool, may prompt.
 - Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
-- A helper does only what its name says. A question-like helper, such as `_need_sudo()`,
-  `_is_*()`, or `_has_*()`, returns a bool and reports a "no" answer as `False`, not as an error.
-  Put the code that raises an error for a failed precondition in a `_check_*()` helper, such as
-  `_check_sudo()`. A caller that needs both calls `_check_sudo()`, then branches on
-  `_need_sudo()`. When merging helpers to save a call, check that the merged name still describes
-  everything the function does. If it does not, keep two helpers.
 - When a subclass overrides a base class method, check which base class methods call the
   overridden one through `self`. Calling those methods through `super()` runs the override again
   and can recurse. Call a base class method that does not use the overridden one, or move the
