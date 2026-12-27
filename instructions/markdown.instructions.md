@@ -1,5 +1,5 @@
 ---
-description: "Use when editing Markdown files. Covers formatting, Notes, and links."
+description: "Use when editing Markdown files. Covers formatting, structure, Notes, and links."
 applyTo: "**/*.md"
 paths:
   - "**/*.md"
@@ -33,6 +33,13 @@ paths:
   after the colon, for example, `- **Transport**: Delivers messages`. Do not capitalize after a
   colon in the middle of a sentence.
 - Use ASCII-only symbols in pseudo-graphics such as diagrams, trees, and flow sketches.
+
+## Structure
+
+- Use bullets where they give the text a structure, such as a list of components, reasons, or rules.
+- Explain a complex topic in layers. Start with a simple diagram, then add one layer at a time, each
+  with a short text and a more detailed diagram. Before each layer, say what it gives the reader,
+  for example "isolation makes benchmark results repeatable".
 
 ## Notes
 

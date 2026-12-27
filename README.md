@@ -8,7 +8,7 @@ Copilot instructions shared between projects such as `pepc`, `wult`, and `stats-
 |-------------------------------|--------------------|----------------------------------------------------|
 | `ai-workflow.instructions.md` | All work           | Patch flow, commit messages, autonomy, and memory  |
 | `writing.instructions.md`     | All work           | Punctuation and wording of all text                |
-| `markdown.instructions.md`    | Markdown files     | Markdown formatting, Notes, and links              |
+| `markdown.instructions.md`    | Markdown files     | Markdown formatting, structure, Notes, and links   |
 | `python.instructions.md`      | Python files       | Python style, docstrings, typing, and tests        |
 | `pepc.instructions.md`        | Python files       | pepclibs helpers, errors, and tracebacks           |
 | `yaml.instructions.md`        | YAML files         | YAML formatting and comments                       |
