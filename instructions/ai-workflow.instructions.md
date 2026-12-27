@@ -22,8 +22,10 @@ applyTo: "**"
   because of a review, however small, and rerun the line-length check right before committing.
   While iterating, run only the tests that cover the change and the linters on the changed files.
   Start slow checks in parallel with the others.
-- Show every patch together with its proposed commit message, whatever its size. Show the updated
-  message again when the AI review or the user changes the patch, or when the message changes.
+- Show every patch together with its proposed commit message, whatever its size. Show the patch and
+  message before the commit, except for a small patch committed without waiting for the user. Show
+  that patch and its message in the report after the commit. Show the updated message again when the
+  AI review or the user changes the patch, or when the message changes.
 - A fix comes with a test that fails without the fix. Show the failure on a copy of HEAD in a
   separate worktree or temporary directory. Never stash or check out in the user working tree.
 - Before coding a fix, check that the bug is reachable with real inputs, and list the wrong fixes
@@ -35,25 +37,45 @@ applyTo: "**"
   documentation files, such as Markdown, skip the review. Review again after any change to the
   diff, except a fix that only changes formatting because the AI review asked for it, such as
   rewrapping, blank lines, or line breaks in a call, without changing any word or token. Such a
-  fix needs only the checks rerun. Report the findings and what you fixed or rejected and why. Only
-  the order depends on the patch size.
+  fix needs only the checks rerun. Report the findings and what you fixed or rejected and why. The
+  patch size decides when the review runs and whether the commit waits for the user. When unsure,
+  treat a patch as bigger.
 
-  - Small patches (wording, renames, style, version bumps): Review first, then show the user.
+  - Small patches (wording, renames, style, version bumps): Run the checks and the review, fix or
+    reject the findings, and review again after any change to the diff, as described above. Commit
+    when the last review needs no fix, or only a formatting fix, and the checks pass on the final
+    diff, without waiting for the user. Then report the commit, the patch, the commit message, the
+    checks, the findings, and the rejections, and stop before the next patch. If the fourth or a
+    later review leads to a fix other than formatting only, show the fix to the user and explain it,
+    and run the next review only after the user approves the fix.
+
+    Wait for the user to say "commit" in the following cases, and show the patch, the draft commit
+    message, and the findings.
+
+    - The user did not ask for the patch. "Ok" to a patch you proposed is not asking for it, "do all
+      of them" is. Patches split off from a task the user asked for count as asked for.
+    - The user asked to see patches before the commit, in this session or in a saved preference.
+    - A rejected finding claims a bug or a broken rule.
+    - Any file of the patch has foreign hunks.
+
   - Bigger patches (fixes, improvements, new behavior, test logic): Show the user the patch and a
-    draft commit message first. Run the review only after the user agrees with the direction. When
-    unsure, treat a patch as bigger.
-  - If the user says "commit" before the review ran, run it first, and commit only if it is clean.
-    Otherwise report the findings.
+    draft commit message first. Run the review only after the user agrees with the direction.
+  - For a bigger patch, if the user says "commit" before the review ran, run it first. Commit only
+    if the review needs no fix, or only a formatting fix, and no rejected finding claims a bug or a
+    broken rule. Otherwise report the findings. After a fix that changes more than formatting, run
+    the review again, show the new diff and commit message, and wait for another "commit".
 
 - Keep only one patch at a time in the working tree, unstaged. Apply a patch to the working tree
   before showing it, the user reviews diffs in the IDE. Keep later independent patches as patch
   files outside the repository. Keep later patches that depend on each other as commits in a
   detached `git worktree` under the private `/tmp` directory, and bring each one into the working
   tree unstaged when its turn comes. Remove the worktree with `git worktree remove` when done.
-- Commit only when the user says "commit". Approving a plan, "ok" to an edit, "apply on top", or "go
-  on" is not a commit approval. "Do all of them" means prepare them all as separate patches. "Go
-  ahead" while a reviewed patch waits is ambiguous, so ask. "Commit, next" means commit, then
-  propose the next item. Never chain commits without a user review in between.
+- Commit only when the user says "commit", or when the small patches item above allows a commit.
+  Approving a plan, "ok" to an edit, "apply on top", or "go on" is not a commit approval. "Do all of
+  them" means prepare them all as separate patches, and counts as asking for each of them. A later
+  "next" or "go on" continues with the next patch, and the earlier "do all of them" still counts as
+  asking for it. "Go ahead" while a reviewed patch waits is ambiguous, so ask. "Commit, next" means
+  commit, then propose the next item. Never chain commits without a user review in between.
 - Commit only your changes, by path, never with `git commit -a`, `git add -A`, or `git add -u`.
   Others may edit the same checkout in parallel. Check `git status --short` and `git diff` before
   staging, and tell the user about foreign hunks instead of reverting or committing them. If a
