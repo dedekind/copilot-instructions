@@ -71,6 +71,13 @@ A traceback is for developers. Users see it only for bugs, or when they ask for 
 - Return 130 (128 + SIGINT) on `KeyboardInterrupt` and 1 on `Error`.
 - Configure the logger in `main()`, not at module level. `configure()` reads `sys.argv`, so
   configuring it on import changes logging for every program that imports the module.
+- Print console output through the logger, for example with `_LOG.info()`, not with `print()` or
+  writes to `sys.stdout`. When the reader closes the pipe, as in `pepc ... | head -1`, the logger
+  exits quietly with code 141 (128 + SIGPIPE).
+- Do not catch `BrokenPipeError` in `main()`. The logger handles a closed pipe.
+- Print YAML for the console by passing the `YAML.dumps()` text to the logger, not with
+  `YAML.dump(data, sys.stdout)`. Strip the trailing newline of the text, because the logger adds
+  one. In the pepc tools, use `_PepcCommon.print_yaml()`.
 - Do not force a traceback for an expected error outside debug mode, for example with
   `error_out(err, print_tb=True)`.
 - To report API misuse that the code tolerates, log a warning and print the stack at warning
