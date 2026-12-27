@@ -126,7 +126,12 @@ paths:
   block on a prompt it never asked for. Run tools that may ask questions with their
   non-interactive options, for example `sudo -n` instead of `sudo`, so that they fail instead of
   prompting. Code that talks to the user, such as a command-line tool, may prompt.
-- Use `""`, `()`, or `-1` instead of `None` for defaults, as appropriate.
+- Use an empty value instead of `None` for "nothing" whenever the type allows it: `""`, `()`, or
+  `-1` for defaults, and also `{}` or `[]` for variables and return values, except `format_*`
+  functions, which always return the formatted text. Do not use a mutable `{}` or `[]` as a
+  default. Prefer one type over `X | None`, for example an empty list of steps instead of an
+  optional object. Keep `None` only when it must differ from an empty value, for example as a
+  `next()` default.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - When a subclass overrides a base class method, check which base class methods call the
   overridden one through `self`. Calling those methods through `super()` runs the override again
