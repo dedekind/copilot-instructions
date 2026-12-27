@@ -31,15 +31,14 @@ applyTo: "**"
 - Before coding a fix, check that the bug is reachable with real inputs, and list the wrong fixes
   that the test must reject. Run them as the mutation check. An unreachable bug makes the patch a
   hardening, so ask whether the user wants it.
-- Every patch that changes code gets an independent AI review before the commit, no exceptions: a
-  fresh agent, not a fork, gets the diff, the goal, and the instruction files, without your
-  conclusions, and looks for bugs, broken rules, and missing tests. Patches that change only
-  documentation files, such as Markdown, skip the review. Review again after any change to the
-  diff, except a fix that only changes formatting because the AI review asked for it, such as
-  rewrapping, blank lines, or line breaks in a call, without changing any word or token. Such a
-  fix needs only the checks rerun. Report the findings and what you fixed or rejected and why. The
-  patch size decides when the review runs and whether the commit waits for the user. When unsure,
-  treat a patch as bigger.
+- Every patch, including one that changes only documentation, gets an independent AI review before
+  the commit, no exceptions: a fresh agent, not a fork, gets the diff, the goal, and the instruction
+  files, without your conclusions, and looks for bugs, broken rules, and missing tests. Review again
+  after any change to the diff, except a fix that only changes formatting because the AI review
+  asked for it, such as rewrapping, blank lines, or line breaks in a call, without changing any word
+  or token. Such a fix needs only the checks rerun. Report the findings and what you fixed or
+  rejected and why. The patch size decides when the review runs and whether the commit waits for the
+  user. When unsure, treat a patch as bigger.
 
   - Small patches (wording, renames, style, version bumps): Run the checks and the review, fix or
     reject the findings, and review again after any change to the diff, as described above. Commit
