@@ -374,6 +374,11 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   - Behavior implemented in another function. Bad:
     `variables: Variables to expand in addition to '$USER'.` Another function handles `$USER`.
     Good: `variables: Additional variables to expand.`
+  - Another function or class as the place that defines a term. Bad:
+    `titles: VLAN titles (see 'SwitchTopology.get_vlan_titles()').` Good:
+    `titles: Names of the backend database networks of the VLAN.` Exceptions are the public API
+    overviews, the helper wrapper rule above, and a test docstring that names the function under
+    test.
 
   Test: if a change in other code would make a part of the docstring wrong, remove that part.
   The same applies to comments on constants, attributes, and variables.
