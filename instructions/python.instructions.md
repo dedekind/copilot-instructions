@@ -136,6 +136,14 @@ paths:
   strings clearer.
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
+- Compute derived data that is costly or not always needed on first use, with a private
+  `functools.cached_property`, such as `_ports`. Do not compute such data in `__init__()`, and do
+  not cache it by hand with `self._ports = None` and an `if self._ports is None:` check. Give the
+  property a one-line docstring that says what the data is, as for an attribute. Public methods
+  read the property and return the stored value or a part of the value.
+- Use `cached_property` only for data that does not change during the life of the object. When
+  methods return the stored collection, say in the `Notes:` of the class docstring that callers
+  must not change the collection.
 
 ### Resource Cleanup
 
