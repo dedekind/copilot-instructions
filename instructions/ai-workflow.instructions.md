@@ -45,8 +45,9 @@ applyTo: "**"
   - If the user says "commit" before the review ran, run it first, and commit only if it is clean.
     Otherwise report the findings.
 
-- Keep only one patch at a time in the working tree, unstaged. Keep later independent patches as
-  patch files outside the repository. Keep later patches that depend on each other as commits in a
+- Keep only one patch at a time in the working tree, unstaged. Apply a patch to the working tree
+  before showing it, the user reviews diffs in the IDE. Keep later independent patches as patch
+  files outside the repository. Keep later patches that depend on each other as commits in a
   detached `git worktree` under the private `/tmp` directory, and bring each one into the working
   tree unstaged when its turn comes. Remove the worktree with `git worktree remove` when done.
 - Commit only when the user says "commit". Approving a plan, "ok" to an edit, "apply on top", or "go
