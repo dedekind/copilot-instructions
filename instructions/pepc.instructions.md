@@ -1,5 +1,5 @@
 ---
-description: "Use when editing Python code that uses pepclibs, such as pepc, stats-collect, and wult. Covers helper libraries, errors, and tracebacks."
+description: "Use when editing Python code that uses pepclibs, such as pepc, stats-collect, and wult. Covers library and tool packages, helper libraries, errors, and tracebacks."
 applyTo: "**/*.py"
 paths:
   - "**/*.py"
@@ -9,6 +9,24 @@ paths:
 
 These rules apply to code that uses pepclibs, such as pepc, stats-collect, and wult. They add to
 the Python rules.
+
+## Library and Tool Packages
+
+Projects such as pepc, wult, stats-collect, and powerlab split their code into library packages,
+such as `pepclibs` and `serverlablibs`, and tool packages, such as `pepctools` and
+`serverlabtools`. A library package serves several tools, and `pepclibs` also serves other
+projects.
+
+- Keep the command line logic of a single tool in its tool package: its arguments, checks that
+  refuse a user request, and the output that presents its results, such as tables and YAML. Code
+  that several tools share may live in a library, such as the common options in
+  `pepclibs.helperlibs.ArgParse`.
+- Libraries validate their own inputs and raise `Error`, and may log progress, warnings, and
+  diagnostics about their own operations. A library refuses what it cannot do, and a tool refuses
+  what its policy does not allow.
+- Library docstrings, comments, and messages do not name a tool as their caller or describe how a
+  tool uses the library. A library may name a tool when the tool is the subject, such as the ndl
+  raw data provider, a report title, or `pepc cstates info` run as a data source.
 
 ## Helper Libraries
 
