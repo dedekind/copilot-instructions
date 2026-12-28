@@ -92,8 +92,10 @@ paths:
   - Name a typed dict or a dictionary of typed dicts `*info`, such as `csinfo`.
   - Name a dictionary `*cache` or `*map` when its purpose matters more than its key, such as
     `_path_cache` or `_dirmap`.
-  - Name other dictionaries `*dict`, such as `all_nums_dict` for a dictionary used as an ordered
-    set.
+  - Name a dictionary used as an ordered set after its purpose, such as `all_nums_seen` for the
+    numbers seen so far without duplicates.
+  - Name other dictionaries `*dict`, such as `nums_dict` next to `nums_list` for the two branches of
+    a narrowed union.
   - Name a function that returns a dictionary after the dictionary it returns, such as
     `get_node2vlans()`.
 
