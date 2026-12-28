@@ -41,7 +41,7 @@ paths:
   ```python
   # The symlinks to the node directories, for example:
   #   'C0A86402': ('cpx0', <mtime>, '../node/cpx0/fedora44-pxelinux.cfg')
-  links: dict[str, tuple[str, float, str]] = {}
+  hexip2link: dict[str, tuple[str, float, str]] = {}
 
   # For example, '50-sut0-pmeter.rules' gives the SUT name 'sut0' and the rule kind 'pmeter'.
   rules_regex = r"^\d+-(.+)-(pmeter|serial)\.rules$"
@@ -83,6 +83,19 @@ paths:
 
 - Use `snake_case` for class attributes. Reserve `ALL_CAPS` for module-level constants.
 - Name file object variables `fobj`.
+- Do not name a dictionary with a bare plural such as `vals`, which reads like a list. Pick a name
+  that shows a dictionary.
+
+  - Name a mapping of one item to another `<key>2<value>`. Make the value plural when a key maps to
+    several values, as in `freq2cpus`, and singular otherwise, as in `cpu2die`. Prefer `2` over
+    `_to_`.
+  - Name a typed dict or a dictionary of typed dicts `*info`, such as `csinfo`.
+  - Name a dictionary `*cache` or `*map` when its purpose matters more than its key, such as
+    `_path_cache` or `_dirmap`.
+  - Name other dictionaries `*dict`, such as `all_nums_dict` for a dictionary used as an ordered
+    set.
+  - Name a function that returns a dictionary after the dictionary it returns, such as
+    `get_node2vlans()`.
 
 ## Naming and Behavior
 
