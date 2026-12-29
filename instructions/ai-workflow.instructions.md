@@ -59,6 +59,9 @@ applyTo: "**"
 
   - Bigger patches (fixes, improvements, new behavior, test logic): Show the user the patch and a
     draft commit message first. Run the review only after the user agrees with the direction.
+    While the user reviews the patch and asks for changes, run only the checks after each edit,
+    and run the review on the final diff once the user says the patch is done, for example with
+    "commit" or "looks good".
   - For a bigger patch, if the user says "commit" before the review ran, run it first. Commit only
     if the review needs no fix, or only a formatting fix, and no rejected finding claims a bug or a
     broken rule. Otherwise report the findings. After a fix that changes more than formatting, run
