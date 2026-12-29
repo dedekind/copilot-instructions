@@ -141,12 +141,10 @@ paths:
   block on a prompt it never asked for. Run tools that may ask questions with their
   non-interactive options, for example `sudo -n` instead of `sudo`, so that they fail instead of
   prompting. Code that talks to the user, such as a command-line tool, may prompt.
-- Use an empty value instead of `None` for "nothing" whenever the type allows it: `""`, `()`, or
-  `-1` for defaults, and also `{}` or `[]` for variables and return values, except `format_*`
-  functions, which always return the formatted text. Do not use a mutable `{}` or `[]` as a
-  default. Prefer one type over `X | None`, for example an empty list of steps instead of an
-  optional object. Keep `None` only when it must differ from an empty value, for example as a
-  `next()` default.
+- Use an empty value instead of `None` for "nothing" when the type has one: `""`, `()`, or `-1`
+  for defaults, and also `{}` or `[]` for variables and return values. For a type without an
+  empty value, such as `Path` or `ipaddress.IPv4Interface`, use `X | None`. Do not change the
+  type only to avoid `None`, for example by returning a string instead of a `Path`.
 - Use `raise SystemExit(code)`, not `sys.exit()`, and always pass the exit code.
 - When a subclass overrides a base class method, check which base class methods call the
   overridden one through `self`. Calling those methods through `super()` runs the override again
