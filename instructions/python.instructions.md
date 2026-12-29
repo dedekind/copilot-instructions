@@ -150,8 +150,20 @@ paths:
   overridden one through `self`. Calling those methods through `super()` runs the override again
   and can recurse. Call a base class method that does not use the overridden one, or move the
   shared logic to a protected base class helper.
-- Prefer `pathlib.Path` and its methods over `os` and `os.path`, unless repeated conversions make
-  strings clearer.
+- Use the standard library types for structured values instead of `str`: `pathlib.Path` for
+  paths, `ipaddress.IPv4Address`, `IPv4Interface`, and `IPv4Network` for addresses and networks,
+  and `uuid.UUID` for UUIDs. A typed value documents what a parameter takes, lets the type checker
+  reject a value of another kind, such as a name passed as a UUID, and is validated once.
+
+  - Convert a string from the outside, such as command output, a configuration file, or a
+    command-line argument, where the code reads it, and turn the `ValueError` of the conversion
+    into an error that names the source. Convert back with `str()` only where the code builds a
+    command or prints the value.
+  - Keep `str` when the text itself is the contract, for example a property value returned
+    exactly as a tool prints it so that the caller can compare it with the expected text.
+  - Prefer `pathlib.Path` methods over `os` and `os.path`, unless repeated conversions make
+    strings clearer.
+
 - Use `time.monotonic()` for timeouts, deadlines, and measuring elapsed time. Use `time.time()`
   only for timestamps, such as times in log messages and file names.
 - Compute derived data that is costly or not always needed on first use, with a private
