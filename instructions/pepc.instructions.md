@@ -12,10 +12,9 @@ the Python rules.
 
 ## Library and Tool Packages
 
-Projects such as pepc, wult, stats-collect, and powerlab split their code into library packages,
-such as `pepclibs` and `serverlablibs`, and tool packages, such as `pepctools` and
-`serverlabtools`. A library package serves several tools, and `pepclibs` also serves other
-projects.
+Projects such as pepc, wult, and stats-collect split their code into library packages, such as
+`pepclibs` and `wultlibs`, and tool packages, such as `pepctools` and `wulttools`. A library package
+serves several tools, and `pepclibs` also serves other projects.
 
 - Keep the command line logic of a single tool in its tool package: its arguments, checks that
   refuse a user request, and the output that presents its results, such as tables and YAML. Code
