@@ -384,6 +384,14 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Keep an example that sets the context in the description, possibly as part of a sentence, not
   in `Examples:`. For example, `ssh {self.get_ssh_opts()} {self.hostname}` shows what
   `get_ssh_opts()` returns.
+- Keep `Returns:` and `Yields:` as prose without example values. Show a returned or yielded value
+  in `Examples:` as a concrete scenario: the input, then the value.
+- State in an example every input that the shown value depends on, so that the code produces
+  exactly that value. Use words such as "only", "no other", and "in this order" to rule out the
+  inputs that would change it. Verify the example by running the code on the stated input.
+- Keep a value that fits on the line, such as `{100: [3]}`, in the sentence. Put a longer value in
+  its own block, indented 4 columns more than the sentence, after a sentence such as "Return the
+  following" that ends with a period.
 - Keep `Notes:` to at most 3 bullets with the most important details. Move the rest to code
   comments next to the code they explain.
 - Give the idea and representative examples, not exhaustive lists, in module, class, and function
