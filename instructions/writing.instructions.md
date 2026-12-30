@@ -15,6 +15,10 @@ applyTo: "**"
 - Use one space between sentences.
 - End the sentence that introduces a list with a period. Use a colon only when the list is a simple
   enumeration or the items are short labels.
+- Write list items as sentences: start with a capital letter and end with a period. This includes
+  items with a label, a colon, and a description. An item may start with inline code, which keeps
+  its case. Items that are only a short label, and simple enumerations introduced with a colon,
+  need no period.
 
 ## Wording
 

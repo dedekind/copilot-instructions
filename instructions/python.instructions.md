@@ -444,7 +444,7 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
 - Add a naming convention for a short name that several functions use for one kind of object, such
   as `'dproc'` for a detached process. Do not add one for a name that the type or the context
   already explains.
-- Follow each section heading without a blank line, with 4-space indented `- 'name': Description`
+- Follow each section heading without a blank line, with 4-space indented `- 'name': Description.`
   lines. Align continuation lines with the text after the dash.
 - Document a convention once, in the module that defines or creates the objects. Do not repeat it
   in every module that uses the name.

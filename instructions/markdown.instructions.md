@@ -30,7 +30,7 @@ paths:
   spans.
 - Put punctuation outside bold markers. Write `**MSR accesses**,`, not `**MSR accesses,**`.
 - In list items that start with a label, term, or link followed by a colon, capitalize the text
-  after the colon, for example, `- **Transport**: Delivers messages`. Do not capitalize after a
+  after the colon, as in the `- **Transport**: Delivers messages.` item. Do not capitalize after a
   colon in the middle of a sentence.
 - Use ASCII-only symbols in pseudo-graphics such as diagrams, trees, and flow sketches.
 
