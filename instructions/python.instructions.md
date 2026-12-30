@@ -446,8 +446,6 @@ Use Google style and imperative voice, for example, `"""Return ..."""` rather th
   already explains.
 - Follow each section heading without a blank line, with 4-space indented `- 'name': Description`
   lines. Align continuation lines with the text after the dash.
-- Reuse the names of the libraries the code uses. If pepc names a detached process `'dproc'`, do
-  not name it differently. Say in the convention where the name comes from.
 - Document a convention once, in the module that defines or creates the objects. Do not repeat it
   in every module that uses the name.
 

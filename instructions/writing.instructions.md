@@ -1,5 +1,5 @@
 ---
-description: "Use for all text: commit messages, comments, docstrings, messages, and documentation. Covers punctuation and wording."
+description: "Use for all text and names: commit messages, comments, docstrings, messages, and documentation. Covers punctuation and wording."
 applyTo: "**"
 ---
 
@@ -29,6 +29,10 @@ applyTo: "**"
   organizations, and named roles.
 - Prefer plural subjects for general statements, for example, "CPUs cache data", not "A CPU caches
   data". This also avoids "he or she".
-- Use established project terminology. Do not invent new terms unless needed for clarity.
+- Use exactly one term per concept everywhere: in prose and in the names of modules, classes,
+  functions, variables, options, and keys. Do not switch to a synonym, even a more descriptive one,
+  and do not refer to a group of things with a vague phrase, such as "the configured ones", when a
+  term exists. A defined short name, such as an abbreviation, is the same term. Do not invent new
+  terms unless needed for clarity.
 - When explaining slowness or flakiness, do not mention CI. Describe the condition, for example
   "the SSH handshake may take over 1 second".
