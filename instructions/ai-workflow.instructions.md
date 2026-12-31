@@ -129,8 +129,8 @@ applyTo: "**"
   that the user pastes into an agent session in that project, and do not spawn a subagent for it.
   Include the problem, the proposed change or API, how the current project uses it, the commit of
   the other checkout that the task was written against, and the open questions. Tell the agent to
-  leave changes unstaged and not to commit. Put the task in the reply as one fenced block, with a
-  longer fence if the task contains code blocks, and save a copy in the private `/tmp` directory.
+  leave changes unstaged and not to commit. Put the task only in the reply as one fenced block, with
+  a longer fence if the task contains code blocks. Do not save a copy in a file.
 - Before adding a helper, check whether the project that owns the functionality, such as a shared
   library, has it or should have it. Do not work around limits of another project locally with
   wrappers, copies, casts, or type widenings. Keep the local code honest even if a checker error
